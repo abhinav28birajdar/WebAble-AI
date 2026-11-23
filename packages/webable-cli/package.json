@@ -1,0 +1,12 @@
+{
+  "name": "@webable/cli",
+  "version": "2.0.0",
+  "description": "WebAble AI Command-Line Interface for automated accessibility testing and CI/CD verification",
+  "main": "bin/webable.js",
+  "bin": {
+    "webable": "./bin/webable.js"
+  },
+  "keywords": ["accessibility", "a11y", "wcag", "axe-core", "playwright", "cli"],
+  "author": "Abhinav Birajdar",
+  "license": "MIT"
+}
