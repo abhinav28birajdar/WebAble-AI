@@ -287,6 +287,16 @@ docker run --env-file .env -p 8080:8080 webable-ai
 
 The container runs the Next.js frontend and FastAPI backend together. `GET /health` and `GET /ready` are available through the frontend proxy. A running scan is request-scoped and is not recoverable after a server restart; export reports locally.
 
+### Docker Hub releases
+
+In the GitHub repository, set `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` as Actions secrets. Use a Docker Hub access token with write access to the `webable-ai` repository. Run **Docker Hub Release** on the `master` branch to build and verify the container, then publish the commit SHA and `latest` tags. To verify the container without publishing it, uncheck the publish option when starting the workflow.
+
+```bash
+docker run --rm -p 8080:8080 <dockerhub-username>/webable-ai:latest
+```
+
+Open `http://localhost:8080` to use the app or `http://localhost:8080/ready` to check scanner readiness.
+
 ---
 
 ## 👨‍💻 Author & Social Links

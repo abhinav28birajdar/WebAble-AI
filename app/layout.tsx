@@ -5,9 +5,9 @@ import Footer from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 
 export const metadata: Metadata = {
-  title: "WebAble AI — Architectural Accessibility Engineering",
+  title: "WebAble AI — Web Accessibility Audits",
   description:
-    "Architectural grid AI web accessibility testing, intelligent UI state investigation, and source-code self-repair platform. Detect. Understand. Repair. Verify.",
+    "Audit web accessibility in Chromium, explore interactive page states, and export evidence-backed findings.",
   icons: {
     icon: [
       { url: "/logowebableai.png", type: "image/png" },
@@ -31,13 +31,12 @@ export default function RootLayout({
         <link rel="shortcut icon" href="/logowebableai.png" type="image/png" />
         <link rel="apple-touch-icon" href="/logowebableai.png" />
       </head>
-      {/* Outer Canvas: bg-[#FAFAFA] dark:bg-[#0A0A0A] */}
-      <body className="min-h-full bg-[#FAFAFA] dark:bg-[#0A0A0A] text-neutral-900 dark:text-neutral-100 selection:bg-emerald-600/20 selection:text-emerald-700">
+      <body className="min-h-full text-neutral-900 dark:text-neutral-100 selection:bg-emerald-600/20">
         <ThemeProvider defaultTheme="light">
-          {/* Centered Main Container bounded by crisp 1px vertical borders */}
-          <div className="max-w-6xl mx-auto min-h-screen border-x border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] flex flex-col shadow-none rounded-none">
+          <div className="mx-auto flex min-h-screen max-w-7xl flex-col bg-white dark:bg-[#121212]">
+            <a href="#main-content" className="skip-link product-button product-primary">Skip to content</a>
             <Navbar />
-            <main className="flex-1 flex flex-col">{children}</main>
+            <main id="main-content" tabIndex={-1} className="flex flex-1 scroll-mt-16 flex-col">{children}</main>
             <Footer />
           </div>
         </ThemeProvider>

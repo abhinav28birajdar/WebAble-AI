@@ -1,0 +1,54 @@
+name: Docker Hub Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the verified image to Docker Hub
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-hub-release
+  cancel-in-progress: false
+
+jobs:
+  image:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the production image
+        run: docker build --pull --tag webable-ai:${GITHUB_SHA} .
+
+      - name: Verify application and scanner readiness
+        run: |
+          docker run --detach --name webable-smoke --publish 127.0.0.1:8080:8080 webable-ai:${GITHUB_SHA}
+          trap 'docker logs webable-smoke; docker rm --force webable-smoke' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 \
+            --max-time 10 http://127.0.0.1:8080/ready
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/app/scan
+
+      - name: Publish commit and latest tags
+        if: inputs.publish
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -z "$DOCKERHUB_USERNAME" || -z "$DOCKERHUB_TOKEN" ]]; then
+            echo '::error::Configure DOCKERHUB_USERNAME and DOCKERHUB_TOKEN in repository Actions secrets.'
+            exit 1
+          fi
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          trap 'docker logout' EXIT
+          image="docker.io/${DOCKERHUB_USERNAME,,}/webable-ai"
+          docker tag webable-ai:${GITHUB_SHA} "$image:$GITHUB_SHA"
+          docker tag webable-ai:${GITHUB_SHA} "$image:latest"
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:latest"
+          docker manifest inspect "$image:latest" > /dev/null

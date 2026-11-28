@@ -1,199 +1,72 @@
-"use client";
-
-import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
-import { GithubIcon } from "@/components/icons/GithubIcon";
 
-function TwitterXIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
-function InstagramIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
-    </svg>
-  );
-}
-
-function FacebookIcon({ className = "w-3.5 h-3.5" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor">
-      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-    </svg>
-  );
-}
-
-const DIRECTORY_COLUMNS = [
+const links = [
   {
-    title: "PLATFORM",
-    links: [
-      { label: "URL Scanner", href: "/app/scan" },
-      { label: "Demo Lab (12 Fixtures)", href: "/demo" },
-      { label: "UI State Explorer", href: "/app/state-explorer" },
-      { label: "AI Source Repair", href: "/app/repair" },
+    title: "Workspace",
+    items: [
+      { label: "Accessibility scanner", href: "/app/scan" },
+      { label: "Dashboard", href: "/app/dashboard" },
+      { label: "State Explorer", href: "/app/state-explorer" },
+      { label: "Repair Studio", href: "/app/repair" },
       { label: "Visual Inspector", href: "/app/visual-inspector" },
       { label: "Responsive Lab", href: "/app/responsive-lab" },
     ],
   },
   {
-    title: "WCAG & LEARNING",
-    links: [
-      { label: "Learning Overview", href: "/learn" },
-      { label: "WCAG 2.2 Principles", href: "/learn/wcag" },
-      { label: "Component Blueprints", href: "/learn/components" },
-      { label: "Keyboard Navigation", href: "/learn/keyboard" },
-      { label: "ARIA Authoring (APG)", href: "/learn/aria" },
+    title: "Resources",
+    items: [
+      { label: "Demo Lab", href: "/demo" },
+      { label: "WCAG learning studio", href: "/learn" },
+      { label: "WCAG principles", href: "/learn/wcag" },
+      { label: "Keyboard navigation", href: "/learn/keyboard" },
+      { label: "ARIA authoring", href: "/learn/aria" },
+      { label: "Component patterns", href: "/learn/components" },
+      { label: "Platform documentation", href: "/docs" },
+      { label: "How it works", href: "/how-it-works" },
     ],
   },
   {
-    title: "DEVELOPERS",
-    links: [
-      { label: "CLI Tool (`webable`)", href: "/developers/cli" },
-      { label: "GitHub Actions CI", href: "/developers/github" },
-      { label: "FastAPI REST API", href: "/developers/api" },
-      { label: "Audit Reports Engine", href: "/app/reports" },
-      { label: "Baseline Comparison", href: "/app/compare" },
-    ],
-  },
-  {
-    title: "DOCUMENTATION",
-    links: [
-      { label: "Platform Overview", href: "/docs" },
-      { label: "Feature Matrix", href: "/features" },
-      { label: "4-Step Pipeline", href: "/how-it-works" },
-      { label: "Zero-Database Policy", href: "/privacy" },
-      { label: "About & Creator", href: "/about" },
+    title: "Developers",
+    items: [
+      { label: "API reference", href: "/developers/api" },
+      { label: "Command-line tool", href: "/developers/cli" },
+      { label: "GitHub Actions", href: "/developers/github" },
+      { label: "Audit reports", href: "/app/reports" },
+      { label: "Baseline comparison", href: "/app/compare" },
     ],
   },
 ];
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] select-none">
-      {/* Tabular Multi-Column Directory (Footer Grid) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
-        {DIRECTORY_COLUMNS.map((col) => (
-          <div key={col.title} className="flex flex-col">
-            {/* Monospace uppercase column header row */}
-            <div className="h-10 px-4 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center">
-              <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
-                {col.title}
-              </span>
-            </div>
-
-            {/* Individually bordered link rows */}
-            <div className="flex flex-col divide-y divide-neutral-200/80 dark:divide-neutral-800/80">
-              {col.links.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="px-4 py-2.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors flex items-center justify-between group"
-                >
-                  <span className="font-mono text-xs uppercase tracking-wider">
-                    {link.label}
-                  </span>
-                  <ArrowUpRight className="w-3 h-3 text-neutral-300 dark:text-neutral-600 group-hover:text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </Link>
+    <footer className="mt-auto border-t border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-[#101412]">
+      <div className="site-width grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:grid-cols-4">
+        <div className="col-span-2 sm:col-span-1">
+          <Link href="/" className="inline-flex items-center gap-2 font-bold">
+            <Image src="/logowebableai.png" alt="" width={30} height={30} className="rounded-lg" />
+            WebAble AI
+          </Link>
+          <p className="mt-3 max-w-[15rem] text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">Browser-based accessibility audits and WCAG learning tools.</p>
+        </div>
+        {links.map(({ title, items }) => (
+          <div key={title}>
+            <h2 className="text-sm font-semibold">{title}</h2>
+            <ul className="mt-3 space-y-1 text-sm text-neutral-600 dark:text-neutral-400">
+              {items.map(({ label, href }) => (
+                <li key={href}><Link className="inline-flex min-h-8 items-center hover:underline" href={href}>{label}</Link></li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
-
-      {/* Bottom Status Bar */}
-      <div className="px-4 py-3 bg-[#FAFAFA] dark:bg-[#141414] flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[11px] text-neutral-400">
-        {/* Left: Brand logo + © 2026 • WEBABLE AI • BUILT BY ABHINAV */}
-        <div className="flex items-center gap-2.5">
-          <div className="relative w-4 h-4 flex items-center justify-center shrink-0">
-            <Image
-              src="/logowebableai.png"
-              alt="WebAble AI"
-              width={16}
-              height={16}
-              className="object-contain grayscale"
-            />
-          </div>
-          <span>© 2026 • WEBABLE AI</span>
-          <span>•</span>
-          <a
-            href="https://github.com/abhinav28birajdar"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-emerald-600 transition-colors text-neutral-500 font-semibold flex items-center gap-1"
-          >
-            BUILT BY ABHINAV (abhinav28birajdar)
-          </a>
-        </div>
-
-        {/* Center: Pulsing emerald-600 status dot + ALL SYSTEMS OPERATIONAL */}
-        <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-300">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
-          </span>
-          <span className="tracking-wider uppercase font-semibold text-emerald-700 dark:text-emerald-400">
-            ALL SYSTEMS OPERATIONAL
-          </span>
-        </div>
-
-        {/* Right: FIND US ON label + crisp monochrome social icons + profile avatar */}
-        <div className="flex items-center gap-3">
-          <span className="uppercase tracking-wider text-neutral-400">FIND US ON</span>
-          <div className="flex items-center gap-2">
-            <a
-              href="https://x.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
-              aria-label="X (Twitter)"
-            >
-              <TwitterXIcon />
-            </a>
-            <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
-              aria-label="Instagram"
-            >
-              <InstagramIcon />
-            </a>
-            <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
-              aria-label="Facebook"
-            >
-              <FacebookIcon />
-            </a>
-            <a
-              href="https://github.com/abhinav28birajdar/WebAble-AI"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
-              aria-label="GitHub"
-            >
-              <GithubIcon className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          <div className="relative w-5 h-5 rounded-full overflow-hidden border border-neutral-300 dark:border-neutral-700 shrink-0 ml-1">
-            <Image
-              src="/Profile image.jpg"
-              alt="Abhinav"
-              width={20}
-              height={20}
-              className="object-cover"
-            />
-          </div>
+      <div className="site-width flex flex-wrap justify-between gap-4 border-t border-neutral-200 py-5 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+        <span>© 2026 WebAble AI</span>
+        <div className="flex gap-5">
+          <Link href="/features" className="hover:underline">Features</Link>
+          <Link href="/about" className="hover:underline">About</Link>
+          <Link href="/privacy" className="hover:underline">Privacy</Link>
+          <a href="https://github.com/abhinav28birajdar/WebAble-AI" className="hover:underline">GitHub</a>
         </div>
       </div>
     </footer>

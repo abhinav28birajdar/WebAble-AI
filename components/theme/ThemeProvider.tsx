@@ -30,7 +30,6 @@ export function ThemeProvider({
   storageKey = "webable-theme",
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(defaultTheme);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     try {
@@ -41,7 +40,6 @@ export function ThemeProvider({
     } catch {
       // ignore
     }
-    setMounted(true);
   }, [storageKey]);
 
   useEffect(() => {
@@ -72,10 +70,9 @@ export function ThemeProvider({
     },
   };
 
-  // Prevent flash of incorrect theme
   return (
     <ThemeProviderContext.Provider value={value}>
-      <div className={mounted ? "" : "dark"}>{children}</div>
+      {children}
     </ThemeProviderContext.Provider>
   );
 }

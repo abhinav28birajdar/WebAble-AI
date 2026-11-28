@@ -1,24 +1,27 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
-  Search,
+  ScanLine,
   Zap,
   Layers,
   Sparkles,
   RefreshCw,
   AlertTriangle,
   CheckCircle2,
-  ArrowRight,
-  X,
 } from "lucide-react";
 import { ScanConfig, ScanMode, ScanResult } from "@/types/accessibility";
 import { runAccessibilityScan, ScanProgressUpdate, validateTargetUrl } from "@/lib/engine/scanner";
 import { useScanStore } from "@/lib/store/scanStore";
 
+const scanModes = [
+  { value: "quick", title: "Quick", description: "Check the initial page state.", icon: Zap },
+  { value: "standard", title: "Standard", description: "Check up to four states, including observed tabs and disclosures.", icon: Layers },
+  { value: "deep", title: "Deep", description: "Check up to six states on the same page.", icon: Sparkles },
+] as const;
+
 export default function ScannerView() {
-  const router = useRouter();
   const { saveScan } = useScanStore();
 
   const [url, setUrl] = useState("https://example.com");
@@ -82,289 +85,128 @@ export default function ScannerView() {
   };
 
   return (
-    <div className="flex flex-col w-full bg-white dark:bg-[#121212] select-none">
-      {/* Header Band */}
-      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-10 flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
-          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-medium">
-            MODE 01 // DETERMINISTIC URL ACCESSIBILITY SCANNER
-          </span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
-          Scan Public Website Accessibility
-        </h1>
-        <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
-          Enter an authorized public URL. Isolated Chromium runs axe-core against rendered content and the agent explores observed same-page tabs and disclosures. URL-only scans do not inspect source code or verify repairs.
-        </p>
-      </div>
+    <div className="bg-neutral-50 dark:bg-[#101412]">
+      <div className="site-width py-9 sm:py-14">
+        <header className="mb-7 max-w-2xl">
+          <div className="mb-4 grid size-11 place-items-center rounded-xl bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+            <ScanLine size={24} aria-hidden="true" />
+          </div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-5xl">Accessibility scanner</h1>
+          <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
+            Audit a public page you’re authorized to test. WebAble runs axe-core in Chromium and can explore tabs and disclosures on the page.
+          </p>
+        </header>
 
-      {/* Main Scan Input Block with Hairline Grid */}
-      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-10 flex flex-col gap-6">
-        <form onSubmit={handleStartScan} className="flex flex-col gap-3">
-          <label htmlFor="scan-url" className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
-            TARGET ENDPOINT URL
-          </label>
-          <div className="flex flex-col sm:flex-row items-stretch border border-neutral-200 dark:border-neutral-800 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800">
-            <div className="relative flex-1 flex items-center bg-[#FAFAFA] dark:bg-[#161616]">
-              <span className="pl-3.5 pr-2 font-mono text-xs text-neutral-400 select-none">
-                URL //
-              </span>
-              <input
-                id="scan-url"
-                type="text"
-                placeholder="https://example.com"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                disabled={isScanning}
-                className="w-full py-3 pr-4 bg-transparent font-mono text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
+        <form onSubmit={handleStartScan} className="product-panel grid gap-6 p-5 sm:p-7">
+          <div>
+            <label htmlFor="scan-url" className="block text-sm font-semibold">Website URL</label>
+            <input
+              id="scan-url"
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="https://example.com"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
               disabled={isScanning}
-              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {isScanning ? (
-                <>
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Scanning DOM...</span>
-                </>
-              ) : (
-                <>
-                  <Search className="w-3.5 h-3.5" />
-                  <span>Start Scan</span>
-                </>
-              )}
+              className="mt-2 min-h-12 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3.5 dark:border-neutral-700 dark:bg-neutral-900"
+            />
+          </div>
+
+          <fieldset disabled={isScanning}>
+            <legend className="mb-2 text-sm font-semibold">Scan depth</legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {scanModes.map(({ value, title, description, icon: Icon }) => (
+                <label key={value} className="relative">
+                  <input type="radio" className="peer sr-only" name="scan-depth" checked={mode === value} onChange={() => setMode(value)} />
+                  <span className="block h-full cursor-pointer rounded-xl border border-neutral-300 p-4 peer-checked:border-emerald-700 peer-checked:bg-emerald-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-700 peer-disabled:cursor-default dark:border-neutral-700 dark:peer-checked:border-emerald-400 dark:peer-checked:bg-emerald-950/50 dark:peer-focus-visible:outline-emerald-300">
+                    <span className="flex items-center gap-2 font-semibold"><Icon size={17} aria-hidden="true" /> {title}</span>
+                    <span className="mt-2 block text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{description}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset disabled={isScanning} className="grid gap-4 sm:grid-cols-2">
+            <legend className="sr-only">Audit settings</legend>
+            <label className="text-sm font-semibold">
+              Viewport
+              <select value={viewport} onChange={(event) => setViewport(event.target.value as typeof viewport)} className="mt-2 block min-h-11 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 dark:border-neutral-700 dark:bg-neutral-900">
+                <option value="desktop">Desktop</option>
+                <option value="tablet">Tablet</option>
+                <option value="mobile">Mobile</option>
+              </select>
+            </label>
+            <label className="text-sm font-semibold">
+              WCAG target
+              <select value={wcagLevel} onChange={(event) => setWcagLevel(event.target.value as typeof wcagLevel)} className="mt-2 block min-h-11 w-full rounded-lg border border-neutral-300 bg-neutral-50 px-3 dark:border-neutral-700 dark:bg-neutral-900">
+                <option value="A">Level A</option>
+                <option value="AA">Level AA</option>
+                <option value="AAA">Level AAA</option>
+              </select>
+            </label>
+          </fieldset>
+
+          {error && (
+            <p role="alert" className="flex items-start gap-2 rounded-lg bg-rose-50 p-3 text-sm text-rose-900 dark:bg-rose-950/60 dark:text-rose-200">
+              <AlertTriangle size={18} className="shrink-0" aria-hidden="true" /> {error}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">Automated checks cover a subset of WCAG requirements.</p>
+            <button type="submit" disabled={isScanning} className="product-button product-primary">
+              {isScanning ? "Audit running" : "Start audit"}
             </button>
           </div>
         </form>
 
-        {error && (
-          <div className="p-4 border border-rose-500/40 bg-rose-500/5 font-mono text-xs text-rose-600 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
-          </div>
+        {isScanning && (
+          <section className="product-panel mt-5 grid gap-4 p-5 sm:p-7" aria-label="Audit progress">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p role="status" className="flex items-center gap-2 font-medium">
+                <RefreshCw size={17} className="shrink-0 text-emerald-700 motion-safe:animate-spin dark:text-emerald-300" aria-hidden="true" />
+                {progress?.message ?? "Connecting to the scan service…"}
+              </p>
+              <button type="button" onClick={() => abortControllerRef.current?.abort()} className="product-button product-secondary">Cancel audit</button>
+            </div>
+            <progress aria-label="Audit completion" max={100} value={progress?.progressPercentage} className="h-2 w-full accent-emerald-700" />
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              {progress?.findingsFound ?? 0} findings · {progress?.statesExplored ?? 0} states explored
+            </p>
+          </section>
+        )}
+
+        {completedScan && (
+          <section className="product-panel mt-5 grid gap-5 p-5 sm:p-7" aria-labelledby="scan-complete">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="scan-complete" role="status" className="flex items-center gap-2 text-xl font-semibold">
+                  <CheckCircle2 size={20} className="text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> Audit complete
+                </h2>
+                <p className="mt-1 break-all text-sm text-neutral-600 dark:text-neutral-400">{completedScan.targetUrl}</p>
+              </div>
+              <Link href="/app/dashboard" className="product-button product-primary">Open dashboard</Link>
+            </div>
+            <dl className="grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4 sm:grid-cols-4 dark:border-neutral-800">
+              {[
+                { label: "Violations", value: completedScan.summary.totalViolations },
+                { label: "Critical or serious", value: completedScan.summary.criticalCount + completedScan.summary.seriousCount },
+                { label: "States explored", value: completedScan.summary.statesExplored },
+                { label: "Duration", value: (completedScan.durationMs / 1000).toFixed(1) + " s" },
+              ].map(({ label, value }) => (
+                <div key={label}>
+                  <dt className="text-sm text-neutral-600 dark:text-neutral-400">{label}</dt>
+                  <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         )}
       </div>
-
-      {/* Preset Depth Selector Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
-        <button
-          type="button"
-          onClick={() => setMode("quick")}
-          className={`p-6 text-left transition-colors flex flex-col gap-2 cursor-pointer ${
-            mode === "quick" ? "bg-neutral-50 dark:bg-neutral-850" : "hover:bg-neutral-50/50"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-amber-500" /> QUICK SCAN
-            </span>
-            <span className="font-mono text-[10px] text-neutral-400">1 PAGE</span>
-          </div>
-          <p className="text-xs text-neutral-500">
-            Single landing page audit with core axe-core rules and rapid execution.
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMode("standard")}
-          className={`p-6 text-left transition-colors flex flex-col gap-2 cursor-pointer ${
-            mode === "standard" ? "bg-neutral-50 dark:bg-neutral-850" : "hover:bg-neutral-50/50"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-emerald-600" /> STANDARD SCAN
-            </span>
-            <span className="font-mono text-[10px] text-emerald-600 font-bold">RECOMMENDED</span>
-          </div>
-          <p className="text-xs text-neutral-500">
-            Multi-state exploration: navigation drawer, dialog traps, and keyboard checks.
-          </p>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMode("deep")}
-          className={`p-6 text-left transition-colors flex flex-col gap-2 cursor-pointer ${
-            mode === "deep" ? "bg-neutral-50 dark:bg-neutral-850" : "hover:bg-neutral-50/50"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-purple-500" /> DEEP SCAN
-            </span>
-            <span className="font-mono text-[10px] text-neutral-400">FULL BOUNDED</span>
-          </div>
-          <p className="text-xs text-neutral-500">
-            Bounded exploration of up to six observed same-page UI states.
-          </p>
-        </button>
-      </div>
-
-      {/* Viewport and Conformance Grid Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
-        <div className="p-6 flex flex-col gap-2.5">
-          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
-            VIEWPORT EMULATION
-          </span>
-          <div className="flex items-center border border-neutral-200 dark:border-neutral-800 divide-x divide-neutral-200 dark:divide-neutral-800">
-            <button
-              type="button"
-              onClick={() => setViewport("desktop")}
-              className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
-                viewport === "desktop" ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold" : "text-neutral-600 hover:bg-neutral-50"
-              }`}
-            >
-              DESKTOP
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewport("tablet")}
-              className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
-                viewport === "tablet" ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold" : "text-neutral-600 hover:bg-neutral-50"
-              }`}
-            >
-              TABLET
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewport("mobile")}
-              className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
-                viewport === "mobile" ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold" : "text-neutral-600 hover:bg-neutral-50"
-              }`}
-            >
-              MOBILE
-            </button>
-          </div>
-        </div>
-
-        <div className="p-6 flex flex-col gap-2.5">
-          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
-            WCAG CONFORMANCE LEVEL
-          </span>
-          <div className="flex items-center border border-neutral-200 dark:border-neutral-800 divide-x divide-neutral-200 dark:divide-neutral-800">
-            {(["A", "AA", "AAA"] as const).map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setWcagLevel(level)}
-                className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
-                  wcagLevel === level ? "bg-emerald-600 text-white font-bold" : "text-neutral-600 hover:bg-neutral-50"
-                }`}
-              >
-                LEVEL {level}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Active Scan Progress Section */}
-      {isScanning && progress && (
-        <div className="p-6 sm:p-10 border-b border-neutral-200 dark:border-neutral-800 flex flex-col gap-4 bg-[#FAFAFA] dark:bg-[#161616]">
-          <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider">
-            <span className="text-neutral-600 dark:text-neutral-300 flex items-center gap-2">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
-              <span>{progress.message}</span>
-            </span>
-            <span className="text-emerald-600 font-bold">{progress.progressPercentage}%</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => abortControllerRef.current?.abort()}
-            className="self-start px-3 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 font-mono text-xs uppercase tracking-wider flex items-center gap-2"
-          >
-            <X className="w-3.5 h-3.5" />
-            Cancel run
-          </button>
-
-          <div className="w-full h-1 bg-neutral-200 dark:bg-neutral-800">
-            <div
-              className="h-full bg-emerald-600 transition-all duration-300"
-              style={{ width: `${progress.progressPercentage}%` }}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 font-mono text-xs">
-            <div>
-              <span className="text-neutral-400 block text-[10px] uppercase">STAGE</span>
-              <span className="font-semibold text-neutral-800 dark:text-neutral-200 uppercase">
-                {progress.stage.replace(/_/g, " ")}
-              </span>
-            </div>
-            <div>
-              <span className="text-neutral-400 block text-[10px] uppercase">VIOLATIONS</span>
-              <span className="font-semibold text-rose-600">{progress.findingsFound ?? 0}</span>
-            </div>
-            <div>
-              <span className="text-neutral-400 block text-[10px] uppercase">UI STATES</span>
-              <span className="font-semibold text-emerald-600">{progress.statesExplored ?? 0}</span>
-            </div>
-            <div>
-              <span className="text-neutral-400 block text-[10px] uppercase">ENGINE</span>
-              <span className="font-semibold text-neutral-800 dark:text-neutral-200">AXE-CORE 4.14.1</span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Completed Scan Summary */}
-      {completedScan && (
-        <div className="border-b border-neutral-200 dark:border-neutral-800 flex flex-col">
-          <div className="p-6 sm:p-8 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              <div className="flex flex-col">
-                <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100">
-                  SCAN COMPLETED // {completedScan.targetUrl}
-                </span>
-                <span className="font-mono text-[11px] text-neutral-400">
-                  DURATION: {completedScan.durationMs}MS • ENGINE: Chromium Playwright
-                </span>
-              </div>
-            </div>
-            <button
-              onClick={() => router.push("/app/dashboard")}
-              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-2 cursor-pointer"
-            >
-              <span>View Dashboard</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
-            <div className="p-6 flex flex-col gap-1">
-              <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">TOTAL VIOLATIONS</span>
-              <span className="font-mono text-2xl font-bold text-neutral-900 dark:text-neutral-100">
-                {completedScan.summary.totalViolations}
-              </span>
-            </div>
-            <div className="p-6 flex flex-col gap-1">
-              <span className="font-mono text-[10px] text-rose-500 uppercase tracking-wider">CRITICAL / SERIOUS</span>
-              <span className="font-mono text-2xl font-bold text-rose-600">
-                {completedScan.summary.criticalCount + completedScan.summary.seriousCount}
-              </span>
-            </div>
-            <div className="p-6 flex flex-col gap-1">
-              <span className="font-mono text-[10px] text-emerald-600 uppercase tracking-wider">STATES EXPLORED</span>
-              <span className="font-mono text-2xl font-bold text-emerald-600">
-                {completedScan.summary.statesExplored}
-              </span>
-            </div>
-            <div className="p-6 flex flex-col gap-1">
-              <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">REPAIR CANDIDATES</span>
-              <span className="font-mono text-2xl font-bold text-neutral-900 dark:text-neutral-100">
-                {completedScan.allFindings.length}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
