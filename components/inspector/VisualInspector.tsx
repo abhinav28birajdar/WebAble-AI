@@ -1,28 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Eye,
-  Sliders,
-  CheckCircle2,
-  XCircle,
-  Maximize2,
   ZoomIn,
   ZoomOut,
   Target,
-  Sparkles,
+  Wrench,
   Layers,
   ArrowRight,
 } from "lucide-react";
 import { useScanStore } from "@/lib/store/scanStore";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
-import { getSeverityBadgeColor } from "@/lib/utils";
 
 export default function VisualInspector() {
   const { currentScan } = useScanStore();
-  const [selectedBox, setSelectedBox] = useState<number | null>(0);
+  const [selectedBox, setSelectedBox] = useState<number>(0);
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [viewMode, setViewMode] = useState<"annotated" | "side_by_side">("annotated");
 
   const findings = currentScan?.allFindings || [
     {
@@ -47,7 +41,7 @@ export default function VisualInspector() {
       evidence: {
         cssSelector: "div.hero-banner img",
         htmlSnippet: '<img src="/hero.png" />',
-        boundingBox: { x: 60, y: 120, width: 720, height: 260 },
+        boundingBox: { x: 60, y: 120, width: 720, height: 240 },
         failureSummary: "Informational graphic lacks descriptive alt attribute.",
       },
     },
@@ -60,7 +54,7 @@ export default function VisualInspector() {
       evidence: {
         cssSelector: "p.terms-disclaimer",
         htmlSnippet: '<p class="text-[#94a3b8]">Renewal terms apply</p>',
-        boundingBox: { x: 60, y: 410, width: 480, height: 28 },
+        boundingBox: { x: 60, y: 390, width: 480, height: 28 },
         contrastRatio: 2.31,
         expectedContrast: 4.5,
         failureSummary: "Foreground #94a3b8 on background #ffffff fails 4.5:1 ratio requirement.",
@@ -68,218 +62,211 @@ export default function VisualInspector() {
     },
   ];
 
-  const activeFinding = selectedBox !== null ? findings[selectedBox] : null;
+  const activeFinding = findings[selectedBox] || findings[0];
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-            <Eye className="w-3.5 h-3.5" />
-            Feature Group E — Visual Intelligence &amp; Screenshot Canvas
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+              FEATURE GROUP E // VISUAL COORDINATE OVERLAY
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Visual Accessibility <span className="italic font-normal">&amp;</span> Bounding Box Inspector
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Visual Accessibility <span className="italic font-serif font-normal">&amp;</span> Bounding Box Inspector
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Interactive visual overlay pinning deterministic axe-core findings directly over browser screenshot coordinates. Click highlighted elements to inspect contrast ratios and DOM selectors.
+          <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+            Deterministic axe-core findings mapped directly over browser screenshot coordinates. Click highlighted elements to inspect contrast ratios and DOM selectors.
           </p>
         </div>
 
+        {/* Zoom Controls */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-full">
+          <div className="flex items-center border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616]">
             <button
               onClick={() => setZoomLevel((z) => Math.max(0.8, z - 0.1))}
-              className="p-1.5 rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
+              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
               title="Zoom out"
             >
-              <ZoomOut className="w-4 h-4" />
+              <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-xs font-mono font-semibold px-2">
+            <span className="font-mono text-xs px-2.5 text-neutral-700 dark:text-neutral-300 font-semibold">
               {Math.round(zoomLevel * 100)}%
             </span>
             <button
               onClick={() => setZoomLevel((z) => Math.min(1.4, z + 0.1))}
-              className="p-1.5 rounded-full hover:bg-white dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300"
+              className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
               title="Zoom in"
             >
-              <ZoomIn className="w-4 h-4" />
+              <ZoomIn className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* Main Visual Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Screenshot Canvas (8 cols) */}
-        <div className="lg:col-span-8 flex flex-col gap-3">
-          <div className="bg-slate-950 border border-slate-800 rounded-3xl p-6 overflow-hidden shadow-2xl relative">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-800 text-xs text-slate-400 font-mono">
-              <span className="flex items-center gap-2">
-                <Target className="w-4 h-4 text-emerald-500" />
-                Emulated Viewport: 1440 × 900 (Desktop)
-              </span>
-              <span>{findings.length} Elements Overlayed</span>
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-4 sm:px-6">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+          VIEWPORT EMULATION: 1440 × 900 // {findings.length} ELEMENTS PINNED
+        </span>
+        <span className="font-mono text-[11px] text-emerald-600 uppercase tracking-wider font-semibold">
+          ACTIVE ELEMENT: {activeFinding.evidence.cssSelector}
+        </span>
+      </div>
+
+      {/* Split Layout: 8-col Canvas, 4-col Inspector */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        {/* Canvas Area (8 cols) */}
+        <div className="lg:col-span-8 p-4 sm:p-6 bg-[#FAFAFA] dark:bg-[#161616] flex flex-col gap-4">
+          <div className="border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#121212] overflow-hidden">
+            {/* Window Top Bar */}
+            <div className="h-8 px-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between font-mono text-[11px] text-neutral-400 bg-[#FAFAFA] dark:bg-[#161616]">
+              <span className="uppercase tracking-wider">TARGET DOM CANVAS</span>
+              <span className="text-emerald-600 font-semibold uppercase">COORDINATES SYNCHRONIZED</span>
             </div>
 
             {/* Simulated browser page screenshot with interactive bounding boxes */}
             <div
-              className="relative mt-4 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden transition-transform duration-200 origin-top"
-              style={{
-                height: "520px",
-                transform: `scale(${zoomLevel})`,
-              }}
+              className="relative p-6 bg-white dark:bg-[#121212] transition-transform duration-200 origin-top min-h-[480px]"
+              style={{ transform: `scale(${zoomLevel})` }}
             >
               {/* Simulated Page Content */}
-              <div className="p-8 flex flex-col gap-8 opacity-80 pointer-events-none select-none">
+              <div className="flex flex-col gap-6 opacity-75 select-none font-mono text-xs">
                 {/* Simulated Header */}
-                <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-emerald-600" />
-                    <span className="font-bold text-sm text-white">App Header</span>
+                    <span className="w-3 h-3 bg-neutral-900 dark:bg-white" />
+                    <span className="font-bold text-neutral-900 dark:text-white uppercase">App Navbar</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-slate-400">Documentation</span>
-                    <span className="text-xs text-slate-400">Pricing</span>
-                    <div className="w-8 h-8 rounded-lg bg-slate-800" />
+                  <div className="flex items-center gap-4 text-neutral-500 uppercase text-[11px]">
+                    <span>Docs</span>
+                    <span>Pricing</span>
+                    <button className="px-2 py-1 border border-neutral-300 text-neutral-400 text-[10px]">
+                      Search
+                    </button>
                   </div>
                 </div>
 
                 {/* Simulated Hero Graphic */}
-                <div className="w-full h-48 bg-gradient-to-r from-emerald-950/40 via-slate-800/60 to-purple-950/40 rounded-xl border border-slate-800 flex items-center justify-center">
-                  <span className="text-xs text-slate-400 font-mono">
-                    Hero Illustration Banner (Missing Alt Text)
-                  </span>
+                <div className="w-full h-40 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex items-center justify-center text-neutral-400 text-[11px] uppercase tracking-wider">
+                  [ Hero Banner Graphic - Missing Alt Text ]
                 </div>
 
                 {/* Simulated Text Block */}
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-base font-bold text-white">Customer Agreement</h3>
-                  <p className="text-xs text-[#94a3b8]">
-                    Subscription terms renewal notice with insufficient color contrast ratio.
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="font-bold text-neutral-900 dark:text-white uppercase text-xs">Customer Agreement</h3>
+                  <p className="text-[11px] text-[#94a3b8]">
+                    Subscription terms renewal notice with insufficient color contrast ratio (2.31:1 vs 4.5:1 required).
                   </p>
                 </div>
               </div>
 
-              {/* Interactive SVG Bounding Boxes Overlay */}
-              <svg className="absolute inset-0 w-full h-full pointer-events-auto">
-                {findings.map((f, idx) => {
-                  const b = f.evidence.boundingBox;
-                  if (!b) return null;
-                  const isSelected = selectedBox === idx;
-                  return (
-                    <g
-                      key={f.id}
-                      onClick={() => setSelectedBox(idx)}
-                      className="cursor-pointer group"
-                    >
-                      {/* Bounding box rect */}
-                      <rect
-                        x={b.x}
-                        y={b.y}
-                        width={b.width}
-                        height={b.height}
-                        rx={6}
-                        className={`transition-all duration-200 ${
-                          isSelected
-                            ? "fill-rose-500/20 stroke-rose-500 stroke-2"
-                            : "fill-rose-500/10 stroke-rose-400/70 stroke-[1.5] hover:stroke-rose-400 hover:fill-rose-500/20"
-                        }`}
-                      />
-                      {/* Violation Tag */}
-                      <rect
-                        x={b.x}
-                        y={Math.max(4, b.y - 20)}
-                        width={84}
-                        height={18}
-                        rx={4}
-                        className={isSelected ? "fill-rose-600" : "fill-slate-800"}
-                      />
-                      <text
-                        x={b.x + 6}
-                        y={Math.max(16, b.y - 7)}
-                        className="fill-white text-[10px] font-mono font-bold"
-                      >
-                        Violation #{idx + 1}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
+              {/* Bounding Box Highlights */}
+              {findings.map((f, idx) => {
+                const box = f.evidence.boundingBox;
+                if (!box) return null;
+                const isSelected = selectedBox === idx;
+                return (
+                  <button
+                    key={f.id}
+                    onClick={() => setSelectedBox(idx)}
+                    className={`absolute border transition-all cursor-pointer flex items-start p-1 ${
+                      isSelected
+                        ? "border-emerald-600 bg-emerald-500/15 ring-2 ring-emerald-600"
+                        : "border-red-500/80 bg-red-500/10 hover:border-red-600"
+                    }`}
+                    style={{
+                      left: `${box.x / 1.6}px`,
+                      top: `${box.y / 1.6}px`,
+                      width: `${box.width / 1.6}px`,
+                      height: `${box.height / 1.6}px`,
+                    }}
+                    title={`${f.title} (${f.impact})`}
+                  >
+                    <span className="font-mono text-[9px] font-bold uppercase tracking-wider bg-neutral-900 text-white px-1 py-0.2">
+                      0{idx + 1}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        {/* Selected Element Inspector Panel (4 cols) */}
-        <div className="lg:col-span-4 flex flex-col gap-5">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs flex flex-col gap-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Element Evidence Inspector
+        {/* Inspector Panel (4 cols) */}
+        <div className="lg:col-span-4 flex flex-col bg-white dark:bg-[#121212]">
+          <div className="h-10 px-4 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between font-mono text-xs uppercase tracking-wider text-neutral-500">
+            <span>ELEMENT INSPECTION BENCH</span>
+            <span className="text-emerald-600 font-semibold">{activeFinding.impact}</span>
+          </div>
+
+          <div className="p-6 flex flex-col gap-5 flex-1">
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-emerald-600 uppercase tracking-wider font-semibold">
+                {activeFinding.category} // {activeFinding.wcagCriteria?.[0]}
               </span>
-              {activeFinding && (
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 border border-rose-500/20">
-                  {activeFinding.impact}
-                </span>
-              )}
+              <h3 className="font-mono text-sm uppercase tracking-wider font-semibold text-neutral-900 dark:text-white">
+                {activeFinding.title}
+              </h3>
             </div>
 
-            {activeFinding ? (
-              <div className="flex flex-col gap-4 text-xs">
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {activeFinding.title}
-                  </h4>
-                  <span className="text-slate-500 font-mono mt-0.5 block truncate">
-                    {activeFinding.wcagCriteria?.[0]}
+            <div className="flex flex-col gap-3 font-mono text-xs">
+              <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+                <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                  CSS SELECTOR
+                </span>
+                <span className="text-neutral-900 dark:text-neutral-100 font-semibold">
+                  {activeFinding.evidence.cssSelector}
+                </span>
+              </div>
+
+              {activeFinding.evidence.contrastRatio && (
+                <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+                  <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                    CONTRAST RATIO
                   </span>
-                </div>
-
-                <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-1.5">
-                  <span className="text-[11px] font-semibold text-slate-400">CSS Selector</span>
-                  <code className="font-mono text-emerald-600 break-all">
-                    {activeFinding.evidence.cssSelector}
-                  </code>
-                </div>
-
-                {activeFinding.evidence.contrastRatio && (
-                  <div className="p-3.5 bg-amber-500/10 rounded-2xl border border-amber-500/30 flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block">
-                        Measured Contrast
-                      </span>
-                      <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
-                        {activeFinding.evidence.contrastRatio}:1
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-[11px] text-slate-400 block">Required AA</span>
-                      <span className="font-mono font-bold text-sm text-emerald-600">
-                        {activeFinding.evidence.expectedContrast || 4.5}:1
-                      </span>
-                    </div>
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="text-red-600">
+                      Measured: {activeFinding.evidence.contrastRatio}:1
+                    </span>
+                    <span className="text-neutral-500">
+                      Required: {activeFinding.evidence.expectedContrast}:1
+                    </span>
                   </div>
-                )}
-
-                <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col gap-1">
-                  <span className="text-[11px] font-semibold text-slate-400">Bounding Box Coordinates</span>
-                  <span className="font-mono text-slate-700 dark:text-slate-300">
-                    X: {activeFinding.evidence.boundingBox?.x}px, Y: {activeFinding.evidence.boundingBox?.y}px • W: {activeFinding.evidence.boundingBox?.width}px, H: {activeFinding.evidence.boundingBox?.height}px
-                  </span>
                 </div>
+              )}
 
-                <div className="pt-2">
-                  <EmeraldButton href="/app/repair" className="w-full justify-center">
-                    Repair In Source Studio
-                  </EmeraldButton>
-                </div>
+              <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+                <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                  FAILURE EVIDENCE
+                </span>
+                <p className="text-neutral-600 dark:text-neutral-300 text-xs leading-relaxed font-sans">
+                  {activeFinding.evidence.failureSummary}
+                </p>
               </div>
-            ) : (
-              <div className="py-12 text-center text-xs text-slate-400">
-                Click any highlighted bounding box on the screenshot to inspect coordinates and evidence.
+
+              <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+                <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                  HTML CODE SNIPPET
+                </span>
+                <code className="text-[11px] text-neutral-800 dark:text-neutral-200 overflow-x-auto">
+                  {activeFinding.evidence.htmlSnippet}
+                </code>
               </div>
-            )}
+            </div>
+
+            <div className="mt-auto pt-4 border-t border-neutral-200 dark:border-neutral-800">
+              <Link
+                href="/app/repair"
+                className="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-2"
+              >
+                <Wrench className="w-3.5 h-3.5" />
+                <span>GENERATE AST REPAIR</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

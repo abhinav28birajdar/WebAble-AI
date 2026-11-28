@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Terminal, Copy, Download, ArrowRight } from "lucide-react";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
 
 export const metadata = {
   title: "webable CLI Tool — WebAble AI",
@@ -16,43 +15,66 @@ export default function CliDocsPage() {
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-          <Terminal className="w-3.5 h-3.5" />
-          Feature Group Q — Developer CLI Tool
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-8 sm:p-14 flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+            FEATURE GROUP Q // DEVELOPER CLI TOOL
+          </span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-          `webable` <span className="italic font-normal">Command-Line Interface</span>
+        <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100 leading-tight">
+          `webable` <span className="italic font-serif font-normal">Command-Line Interface</span>
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-          Integrate deterministic axe-core audits directly into pre-commit hooks and local terminals.
+        <p className="text-sm sm:text-base text-neutral-500 max-w-2xl leading-relaxed">
+          Integrate deterministic axe-core audits directly into pre-commit hooks and local developer terminals.
         </p>
       </div>
 
-      <div className="p-6 rounded-3xl bg-slate-950 text-slate-200 border border-slate-800 shadow-xl flex flex-col gap-4">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Installation &amp; Execution
-        </span>
-        <pre className="p-4 rounded-2xl bg-slate-900 text-emerald-400 font-mono text-sm overflow-x-auto border border-slate-800">
-          npm install -g @webable/cli
-        </pre>
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        PACKAGE INSTALLATION // NPM GLOBAL SPECIFICATION
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-          Command Reference
-        </h3>
-        <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
-          {commands.map((c) => (
-            <div key={c.cmd} className="py-4 flex flex-col gap-1.5">
-              <code className="text-xs font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                {c.cmd}
-              </code>
-              <span className="text-xs text-slate-500">{c.desc}</span>
-            </div>
-          ))}
+      {/* Terminal Block */}
+      <div className="p-8 border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616]">
+        <div className="border border-neutral-300 dark:border-neutral-700 bg-[#161616] p-6 text-neutral-200 font-mono text-xs">
+          <div className="text-neutral-500 text-[10px] mb-2 uppercase tracking-wider">
+            // TERMINAL INSTALLATION COMMAND
+          </div>
+          <div className="text-emerald-400 text-sm">
+            npm install -g @webable/cli
+          </div>
         </div>
+      </div>
+
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        COMMAND DIRECTORY // AVAILABLE SUBCOMMANDS
+      </div>
+
+      {/* Commands Table */}
+      <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212]">
+        {commands.map((c, idx) => (
+          <div
+            key={c.cmd}
+            className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-neutral-50/50 dark:hover:bg-neutral-850/50 transition-colors"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-xs text-emerald-600 font-semibold">
+                {c.cmd}
+              </span>
+              <p className="text-xs text-neutral-500 font-sans">
+                {c.desc}
+              </p>
+            </div>
+
+            <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400 shrink-0">
+              SUBCOMMAND 0{idx + 1}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );

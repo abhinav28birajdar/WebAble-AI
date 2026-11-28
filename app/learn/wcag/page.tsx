@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ShieldCheck, ArrowLeft, ExternalLink } from "lucide-react";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
+import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 
 export const metadata = {
   title: "WCAG 2.2 Principles Guide — WebAble AI",
@@ -46,37 +45,51 @@ export default function WcagGuidePage() {
   ];
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
-      <div>
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-8 sm:p-12 flex flex-col gap-4">
         <Link
           href="/learn"
-          className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-emerald-600 mb-4"
+          className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-neutral-500 hover:text-emerald-600 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Learning Studio
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-          WCAG 2.2 Principles <span className="italic font-normal">&amp;</span> Criteria
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+          WCAG 2.2 Principles <span className="italic font-serif font-normal">&amp;</span> Success Criteria
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          The Web Content Accessibility Guidelines (WCAG) 2.2 are organized around four foundational principles (POUR).
+        <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+          The Web Content Accessibility Guidelines (WCAG) 2.2 are organized around four core principles (POUR).
         </p>
       </div>
 
-      <div className="flex flex-col gap-6">
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        POUR SPECIFICATION // 4 CORE FOUNDATIONAL PILLARS
+      </div>
+
+      {/* Principles List */}
+      <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
         {principles.map((p) => (
-          <div
-            key={p.name}
-            className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-4"
-          >
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{p.name}</h2>
-            <p className="text-xs text-slate-500">{p.desc}</p>
-            <div className="flex flex-col divide-y divide-slate-100 dark:divide-slate-800">
+          <div key={p.name} className="p-8 flex flex-col gap-6 bg-white dark:bg-[#121212]">
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-xs uppercase tracking-wider text-emerald-600 font-semibold">
+                PRINCIPLE // {p.name}
+              </span>
+              <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-3xl">
+                {p.desc}
+              </p>
+            </div>
+
+            <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800">
               {p.rules.map((r) => (
-                <div key={r.code} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <div
+                  key={r.code}
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors"
+                >
+                  <span className="font-mono text-xs uppercase tracking-wider font-semibold text-neutral-900 dark:text-white">
                     {r.code}
                   </span>
-                  <span className="text-slate-600 dark:text-slate-400 max-w-lg">
+                  <span className="text-xs text-neutral-500 max-w-xl">
                     {r.explanation}
                   </span>
                 </div>

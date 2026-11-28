@@ -1,25 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Globe,
-  Sliders,
-  Play,
-  ShieldCheck,
-  AlertTriangle,
-  Sparkles,
+  Search,
   Zap,
   Layers,
-  Monitor,
-  Smartphone,
-  Tablet,
+  Sparkles,
+  RefreshCw,
+  AlertTriangle,
   CheckCircle2,
   ArrowRight,
-  RefreshCw,
-  Search,
+  X,
 } from "lucide-react";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
 import { ScanConfig, ScanMode, ScanResult } from "@/types/accessibility";
 import { runAccessibilityScan, ScanProgressUpdate, validateTargetUrl } from "@/lib/engine/scanner";
 import { useScanStore } from "@/lib/store/scanStore";
@@ -32,19 +25,18 @@ export default function ScannerView() {
   const [mode, setMode] = useState<ScanMode>("standard");
   const [viewport, setViewport] = useState<"desktop" | "mobile" | "tablet">("desktop");
   const [wcagLevel, setWcagLevel] = useState<"AA" | "A" | "AAA">("AA");
-  const [enableAi, setEnableAi] = useState(true);
-  const [enableScreenshots, setEnableScreenshots] = useState(true);
-  const [enableKeyboardCheck, setEnableKeyboardCheck] = useState(true);
 
   const [isScanning, setIsScanning] = useState(false);
   const [progress, setProgress] = useState<ScanProgressUpdate | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [completedScan, setCompletedScan] = useState<ScanResult | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const handleStartScan = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setError(null);
     setCompletedScan(null);
+    setProgress(null);
 
     const validation = validateTargetUrl(url);
     if (!validation.isValid) {
@@ -53,372 +45,323 @@ export default function ScannerView() {
     }
 
     setIsScanning(true);
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     const config: ScanConfig = {
       url: validation.cleanUrl || url,
       mode,
-      maxPages: mode === "quick" ? 1 : mode === "standard" ? 3 : 10,
-      maxStates: mode === "quick" ? 1 : mode === "standard" ? 4 : 12,
+      maxPages: 1,
+      maxStates: mode === "quick" ? 1 : mode === "standard" ? 4 : 6,
       viewport: viewport === "desktop" ? "desktop" : viewport === "mobile" ? "mobile" : "tablet",
       wcagLevel,
-      enableAi,
-      enableScreenshots,
-      enableKeyboardCheck,
+      enableAi: true,
+      enableScreenshots: true,
+      enableKeyboardCheck: true,
       enableVisualAnalysis: true,
     };
 
     try {
-      const result = await runAccessibilityScan(config, (update) => {
-        setProgress(update);
-      });
+      const result = await runAccessibilityScan(
+        config,
+        (update) => setProgress(update),
+        controller.signal
+      );
       saveScan(result);
       setCompletedScan(result);
-    } catch (err: any) {
-      setError(err?.message || "An error occurred while executing the scan.");
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Scan cancelled.");
+      } else {
+        setError(err instanceof Error ? err.message : "The scan API could not complete the run.");
+      }
     } finally {
+      abortControllerRef.current = null;
       setIsScanning(false);
     }
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex flex-col gap-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider w-fit">
-          <Globe className="w-3.5 h-3.5" />
-          Mode 1 — Deterministic URL Scanner
+    <div className="flex flex-col w-full bg-white dark:bg-[#121212] select-none">
+      {/* Header Band */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-10 flex flex-col gap-3">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-medium">
+            MODE 01 // DETERMINISTIC URL ACCESSIBILITY SCANNER
+          </span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-          Scan Public Website <span className="italic font-normal">Accessibility</span>
+        <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+          Scan Public Website Accessibility
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-          Enter any public URL. WebAble AI navigates the target with Chromium, explores dynamic interactive states (modals, dropdowns, navigation drawers), and executes strict WCAG 2.2 A/AA axe-core checks.
+        <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+          Enter an authorized public URL. Isolated Chromium runs axe-core against rendered content and the agent explores observed same-page tabs and disclosures. URL-only scans do not inspect source code or verify repairs.
         </p>
       </div>
 
-      {/* Main Scan Input Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-6">
-        <form onSubmit={handleStartScan} className="flex flex-col gap-4">
-          <label htmlFor="scan-url" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Target Website URL
+      {/* Main Scan Input Block with Hairline Grid */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-10 flex flex-col gap-6">
+        <form onSubmit={handleStartScan} className="flex flex-col gap-3">
+          <label htmlFor="scan-url" className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+            TARGET ENDPOINT URL
           </label>
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative flex-1">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Globe className="w-5 h-5" />
-              </div>
+          <div className="flex flex-col sm:flex-row items-stretch border border-neutral-200 dark:border-neutral-800 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800">
+            <div className="relative flex-1 flex items-center bg-[#FAFAFA] dark:bg-[#161616]">
+              <span className="pl-3.5 pr-2 font-mono text-xs text-neutral-400 select-none">
+                URL //
+              </span>
               <input
                 id="scan-url"
                 type="text"
-                placeholder="https://yourwebsite.com"
+                placeholder="https://example.com"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 disabled={isScanning}
-                className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-mono text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
+                className="w-full py-3 pr-4 bg-transparent font-mono text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none"
               />
             </div>
-            <EmeraldButton
+            <button
               type="submit"
-              size="lg"
-              isLoading={isScanning}
-              icon={<Search className="w-4 h-4" />}
-              iconPosition="right"
-              className="shrink-0"
+              disabled={isScanning}
+              className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
-              {isScanning ? "Scanning DOM..." : "Start Accessibility Scan"}
-            </EmeraldButton>
+              {isScanning ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  <span>Scanning DOM...</span>
+                </>
+              ) : (
+                <>
+                  <Search className="w-3.5 h-3.5" />
+                  <span>Start Scan</span>
+                </>
+              )}
+            </button>
           </div>
         </form>
 
-        {/* Error message */}
         {error && (
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-3">
+          <div className="p-4 border border-rose-500/40 bg-rose-500/5 font-mono text-xs text-rose-600 flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
+      </div>
 
-        {/* Scan Preset Selection */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-col gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Scan Depth Preset
+      {/* Preset Depth Selector Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        <button
+          type="button"
+          onClick={() => setMode("quick")}
+          className={`p-6 text-left transition-colors flex flex-col gap-2 cursor-pointer ${
+            mode === "quick" ? "bg-neutral-50 dark:bg-neutral-850" : "hover:bg-neutral-50/50"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-amber-500" /> QUICK SCAN
+            </span>
+            <span className="font-mono text-[10px] text-neutral-400">1 PAGE</span>
+          </div>
+          <p className="text-xs text-neutral-500">
+            Single landing page audit with core axe-core rules and rapid execution.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMode("standard")}
+          className={`p-6 text-left transition-colors flex flex-col gap-2 cursor-pointer ${
+            mode === "standard" ? "bg-neutral-50 dark:bg-neutral-850" : "hover:bg-neutral-50/50"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-emerald-600" /> STANDARD SCAN
+            </span>
+            <span className="font-mono text-[10px] text-emerald-600 font-bold">RECOMMENDED</span>
+          </div>
+          <p className="text-xs text-neutral-500">
+            Multi-state exploration: navigation drawer, dialog traps, and keyboard checks.
+          </p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMode("deep")}
+          className={`p-6 text-left transition-colors flex flex-col gap-2 cursor-pointer ${
+            mode === "deep" ? "bg-neutral-50 dark:bg-neutral-850" : "hover:bg-neutral-50/50"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-purple-500" /> DEEP SCAN
+            </span>
+            <span className="font-mono text-[10px] text-neutral-400">FULL BOUNDED</span>
+          </div>
+          <p className="text-xs text-neutral-500">
+            Bounded exploration of up to six observed same-page UI states.
+          </p>
+        </button>
+      </div>
+
+      {/* Viewport and Conformance Grid Bar */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="p-6 flex flex-col gap-2.5">
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+            VIEWPORT EMULATION
           </span>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Quick */}
+          <div className="flex items-center border border-neutral-200 dark:border-neutral-800 divide-x divide-neutral-200 dark:divide-neutral-800">
             <button
               type="button"
-              onClick={() => setMode("quick")}
-              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-1.5 ${
-                mode === "quick"
-                  ? "bg-emerald-500/10 border-emerald-500/40 dark:bg-emerald-950/40 shadow-xs"
-                  : "bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+              onClick={() => setViewport("desktop")}
+              className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
+                viewport === "desktop" ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold" : "text-neutral-600 hover:bg-neutral-50"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5 text-amber-500" /> Quick Scan
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
-                  1 Page
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Single landing page audit with core axe-core rules and instant results.
-              </p>
+              DESKTOP
             </button>
-
-            {/* Standard */}
             <button
               type="button"
-              onClick={() => setMode("standard")}
-              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-1.5 ${
-                mode === "standard"
-                  ? "bg-emerald-500/10 border-emerald-500/40 dark:bg-emerald-950/40 shadow-xs"
-                  : "bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+              onClick={() => setViewport("tablet")}
+              className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
+                viewport === "tablet" ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold" : "text-neutral-600 hover:bg-neutral-50"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-emerald-500" /> Standard Scan
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono font-semibold">
-                  Recommended
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Interactive state exploration: modal triggers, menus, and keyboard checks.
-              </p>
+              TABLET
             </button>
-
-            {/* Deep */}
             <button
               type="button"
-              onClick={() => setMode("deep")}
-              className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col gap-1.5 ${
-                mode === "deep"
-                  ? "bg-emerald-500/10 border-emerald-500/40 dark:bg-emerald-950/40 shadow-xs"
-                  : "bg-slate-50 dark:bg-slate-950/40 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+              onClick={() => setViewport("mobile")}
+              className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
+                viewport === "mobile" ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold" : "text-neutral-600 hover:bg-neutral-50"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-purple-500" /> Deep AI Scan
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono">
-                  Multi-State
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Full bounded discovery, responsive viewport matrices, and AI root cause synthesis.
-              </p>
+              MOBILE
             </button>
           </div>
         </div>
 
-        {/* Viewport and Advanced Options */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800/80">
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Viewport Emulation
-            </span>
-            <div className="flex items-center gap-2">
+        <div className="p-6 flex flex-col gap-2.5">
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+            WCAG CONFORMANCE LEVEL
+          </span>
+          <div className="flex items-center border border-neutral-200 dark:border-neutral-800 divide-x divide-neutral-200 dark:divide-neutral-800">
+            {(["A", "AA", "AAA"] as const).map((level) => (
               <button
+                key={level}
                 type="button"
-                onClick={() => setViewport("desktop")}
-                className={`flex-1 py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  viewport === "desktop"
-                    ? "bg-slate-900 text-white dark:bg-slate-800 border-slate-700"
-                    : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800"
+                onClick={() => setWcagLevel(level)}
+                className={`flex-1 py-2 text-center font-mono text-xs uppercase tracking-wider transition-colors ${
+                  wcagLevel === level ? "bg-emerald-600 text-white font-bold" : "text-neutral-600 hover:bg-neutral-50"
                 }`}
               >
-                <Monitor className="w-3.5 h-3.5" /> Desktop (1440px)
+                LEVEL {level}
               </button>
-              <button
-                type="button"
-                onClick={() => setViewport("tablet")}
-                className={`flex-1 py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  viewport === "tablet"
-                    ? "bg-slate-900 text-white dark:bg-slate-800 border-slate-700"
-                    : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800"
-                }`}
-              >
-                <Tablet className="w-3.5 h-3.5" /> Tablet (768px)
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewport("mobile")}
-                className={`flex-1 py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                  viewport === "mobile"
-                    ? "bg-slate-900 text-white dark:bg-slate-800 border-slate-700"
-                    : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800"
-                }`}
-              >
-                <Smartphone className="w-3.5 h-3.5" /> Mobile (390px)
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Conformance Standard
-            </span>
-            <div className="flex items-center gap-2">
-              {(["A", "AA", "AAA"] as const).map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => setWcagLevel(level)}
-                  className={`flex-1 py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all ${
-                    wcagLevel === level
-                      ? "bg-emerald-600 text-white border-emerald-600 font-bold"
-                      : "bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800"
-                  }`}
-                >
-                  WCAG 2.2 Level {level}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Progress Card during active scan */}
+      {/* Active Scan Progress Section */}
       {isScanning && progress && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-5 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <RefreshCw className="w-5 h-5 text-emerald-600 animate-spin" />
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Executing Automated Accessibility Scan
-                </h3>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  {progress.message}
-                </span>
-              </div>
-            </div>
-            <span className="text-sm font-mono font-bold text-emerald-600">
-              {progress.progressPercentage}%
+        <div className="p-6 sm:p-10 border-b border-neutral-200 dark:border-neutral-800 flex flex-col gap-4 bg-[#FAFAFA] dark:bg-[#161616]">
+          <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider">
+            <span className="text-neutral-600 dark:text-neutral-300 flex items-center gap-2">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+              <span>{progress.message}</span>
             </span>
+            <span className="text-emerald-600 font-bold">{progress.progressPercentage}%</span>
           </div>
 
-          {/* Progress bar */}
-          <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <button
+            type="button"
+            onClick={() => abortControllerRef.current?.abort()}
+            className="self-start px-3 py-2 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 font-mono text-xs uppercase tracking-wider flex items-center gap-2"
+          >
+            <X className="w-3.5 h-3.5" />
+            Cancel run
+          </button>
+
+          <div className="w-full h-1 bg-neutral-200 dark:bg-neutral-800">
             <div
-              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+              className="h-full bg-emerald-600 transition-all duration-300"
               style={{ width: `${progress.progressPercentage}%` }}
             />
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-xs text-slate-600 dark:text-slate-400">
-            <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl">
-              <span className="block text-[11px] text-slate-400">Stage</span>
-              <span className="font-semibold text-slate-900 dark:text-white uppercase text-[10px]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 font-mono text-xs">
+            <div>
+              <span className="text-neutral-400 block text-[10px] uppercase">STAGE</span>
+              <span className="font-semibold text-neutral-800 dark:text-neutral-200 uppercase">
                 {progress.stage.replace(/_/g, " ")}
               </span>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl">
-              <span className="block text-[11px] text-slate-400">Violations</span>
-              <span className="font-semibold text-rose-500 font-mono">
-                {progress.findingsFound ?? 0}
-              </span>
+            <div>
+              <span className="text-neutral-400 block text-[10px] uppercase">VIOLATIONS</span>
+              <span className="font-semibold text-rose-600">{progress.findingsFound ?? 0}</span>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl">
-              <span className="block text-[11px] text-slate-400">UI States</span>
-              <span className="font-semibold text-emerald-600 font-mono">
-                {progress.statesExplored ?? 0}
-              </span>
+            <div>
+              <span className="text-neutral-400 block text-[10px] uppercase">UI STATES</span>
+              <span className="font-semibold text-emerald-600">{progress.statesExplored ?? 0}</span>
             </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-950 rounded-xl">
-              <span className="block text-[11px] text-slate-400">Engine</span>
-              <span className="font-semibold text-slate-900 dark:text-white font-mono text-[10px]">
-                axe-core 4.10.2
-              </span>
+            <div>
+              <span className="text-neutral-400 block text-[10px] uppercase">ENGINE</span>
+              <span className="font-semibold text-neutral-800 dark:text-neutral-200">AXE-CORE 4.14.1</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* Completed Scan Summary View */}
+      {/* Completed Scan Summary */}
       {completedScan && (
-        <div className="bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-6 animate-in slide-in-from-bottom-4 duration-300">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100 dark:border-slate-800">
+        <div className="border-b border-neutral-200 dark:border-neutral-800 flex flex-col">
+          <div className="p-6 sm:p-8 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-600 flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Scan Completed Successfully
-                </h3>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  {completedScan.targetUrl} • {completedScan.durationMs}ms
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+              <div className="flex flex-col">
+                <span className="font-mono text-xs uppercase tracking-wider font-bold text-neutral-900 dark:text-neutral-100">
+                  SCAN COMPLETED // {completedScan.targetUrl}
+                </span>
+                <span className="font-mono text-[11px] text-neutral-400">
+                  DURATION: {completedScan.durationMs}MS • ENGINE: Chromium Playwright
                 </span>
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <EmeraldButton
-                href="/app/dashboard"
-                icon={<ArrowRight className="w-4 h-4" />}
-                iconPosition="right"
-              >
-                View Full Dashboard
-              </EmeraldButton>
-            </div>
+            <button
+              onClick={() => router.push("/app/dashboard")}
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <span>View Dashboard</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {/* Metric cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <span className="text-xs text-slate-500">Total Violations</span>
-              <span className="block text-2xl font-bold font-mono text-slate-900 dark:text-white mt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">TOTAL VIOLATIONS</span>
+              <span className="font-mono text-2xl font-bold text-neutral-900 dark:text-neutral-100">
                 {completedScan.summary.totalViolations}
               </span>
             </div>
-            <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20">
-              <span className="text-xs text-rose-600 dark:text-rose-400">Critical / Serious</span>
-              <span className="block text-2xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-1">
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-rose-500 uppercase tracking-wider">CRITICAL / SERIOUS</span>
+              <span className="font-mono text-2xl font-bold text-rose-600">
                 {completedScan.summary.criticalCount + completedScan.summary.seriousCount}
               </span>
             </div>
-            <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-              <span className="text-xs text-emerald-600 dark:text-emerald-400">Interactive States</span>
-              <span className="block text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-emerald-600 uppercase tracking-wider">STATES EXPLORED</span>
+              <span className="font-mono text-2xl font-bold text-emerald-600">
                 {completedScan.summary.statesExplored}
               </span>
             </div>
-            <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/20">
-              <span className="text-xs text-purple-600 dark:text-purple-400">Repair Candidates</span>
-              <span className="block text-2xl font-bold font-mono text-purple-600 dark:text-purple-400 mt-1">
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-neutral-400 uppercase tracking-wider">REPAIR CANDIDATES</span>
+              <span className="font-mono text-2xl font-bold text-neutral-900 dark:text-neutral-100">
                 {completedScan.allFindings.length}
               </span>
             </div>
-          </div>
-
-          {/* Quick links to modes */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-            <button
-              onClick={() => router.push("/app/state-explorer")}
-              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between"
-            >
-              <span>Explore Dynamic UI State Graph</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-            <button
-              onClick={() => router.push("/app/repair")}
-              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between"
-            >
-              <span>Open AI Source Repair Studio</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
-            <button
-              onClick={() => router.push("/app/reports")}
-              className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between"
-            >
-              <span>Download PDF / SARIF Report</span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-            </button>
           </div>
         </div>
       )}

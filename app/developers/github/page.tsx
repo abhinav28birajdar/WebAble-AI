@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Terminal, ArrowRight, ShieldCheck } from "lucide-react";
 import { GithubIcon } from "@/components/icons/GithubIcon";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
 
 export const metadata = {
   title: "GitHub Actions CI Integration — WebAble AI",
@@ -42,35 +41,33 @@ jobs:
           sarif_file: report.sarif`;
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-          <GithubIcon className="w-3.5 h-3.5" />
-          Feature Group P — GitHub Actions CI Integration
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-8 sm:p-14 flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+            FEATURE GROUP P // GITHUB ACTIONS CI
+          </span>
         </div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-          Continuous Accessibility <span className="italic font-normal">CI Workflow</span>
+        <h1 className="text-3xl sm:text-5xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100 leading-tight">
+          GitHub Actions <span className="italic font-serif font-normal">CI Integration</span>
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-          Fail pull requests that introduce new accessibility barriers. Automatically upload SARIF results to the GitHub Security tab.
+        <p className="text-sm sm:text-base text-neutral-500 max-w-2xl leading-relaxed">
+          Upload standard OASIS SARIF results directly to your GitHub repository&apos;s Security &amp; Code Scanning tab.
         </p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-mono text-slate-500">.github/workflows/accessibility.yml</span>
-          <a
-            href="https://github.com/abhinav28birajdar/WebAble-AI"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-semibold text-emerald-600 hover:underline"
-          >
-            View Repo on GitHub ↗
-          </a>
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        WORKFLOW DEFINITION // .github/workflows/accessibility.yml
+      </div>
+
+      {/* Code Viewer in Architectural Window */}
+      <div className="p-8 border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616]">
+        <div className="border border-neutral-300 dark:border-neutral-700 bg-[#161616] p-6 text-neutral-200 font-mono text-xs overflow-x-auto leading-relaxed">
+          <pre>{workflowYaml}</pre>
         </div>
-        <pre className="p-5 rounded-2xl bg-slate-950 text-slate-200 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
-          {workflowYaml}
-        </pre>
       </div>
     </div>
   );

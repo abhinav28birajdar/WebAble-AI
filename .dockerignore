@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+__pycache__
+.pytest_cache
+.env
+.venv
+venv
+coverage
+*.py[cod]

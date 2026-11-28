@@ -1,317 +1,305 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Globe,
   Sliders,
   Wrench,
   Sparkles,
   ArrowRight,
-  ShieldCheck,
+  ArrowUpRight,
   CheckCircle2,
   Terminal,
   Layers,
   Eye,
-  Check,
   Smartphone,
-  Cpu,
   Lock,
+  Cpu,
   FileCode,
-  Play,
 } from "lucide-react";
-import gsap from "gsap";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
-import { GsapHeroReveal, GsapBadgeShine } from "@/components/animations/GsapText";
 
 export default function HomePage() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
-  const subtextRef = useRef<HTMLParagraphElement>(null);
-  const buttonsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-      tl.from(headlineRef.current, {
-        y: 40,
-        opacity: 0,
-        duration: 1.1,
-      })
-        .from(
-          subtextRef.current,
-          {
-            y: 25,
-            opacity: 0,
-            duration: 0.9,
-          },
-          "-=0.7"
-        )
-        .from(
-          buttonsRef.current,
-          {
-            y: 20,
-            opacity: 0,
-            duration: 0.8,
-          },
-          "-=0.6"
-        );
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <div ref={heroRef} className="flex flex-col items-center w-full overflow-hidden">
-      {/* Background radial gradient glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[640px] pointer-events-none opacity-40 dark:opacity-30">
-        <div className="w-[600px] h-[350px] mx-auto bg-gradient-to-tr from-emerald-500/20 via-teal-500/15 to-transparent blur-3xl rounded-full" />
+    <div className="flex flex-col w-full bg-white dark:bg-[#121212] select-none">
+      {/* Top Hairline Announcement Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 px-4 sm:px-6 py-2.5 bg-[#FAFAFA] dark:bg-[#161616] flex items-center justify-between">
+        <Link
+          href="/demo"
+          className="flex items-center gap-2.5 text-neutral-700 dark:text-neutral-300 hover:text-emerald-600 transition-colors group"
+        >
+          <span className="px-1.5 py-0.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-mono text-[10px] font-bold uppercase tracking-wider">
+            NEW
+          </span>
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-600 dark:text-neutral-400 group-hover:text-emerald-600 transition-colors">
+            Inbound WCAG 2.2 API: WebAble can now auto-repair interactive states.
+          </span>
+        </Link>
+        <Link
+          href="/demo"
+          className="hidden sm:flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-neutral-400 hover:text-emerald-600 transition-colors group"
+        >
+          <span>READ APG GUIDES</span>
+          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+        </Link>
       </div>
 
-      {/* Hero Section */}
-      <section className="relative w-full max-w-5xl mx-auto px-4 pt-16 sm:pt-24 pb-16 flex flex-col items-center text-center">
-        {/* Sleek Pill Announcement Badge */}
-        <GsapBadgeShine>
-          <Link
-            href="/demo"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md text-xs font-medium text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-600 transition-all shadow-xs group mb-8"
-          >
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-900 text-white dark:bg-white dark:text-slate-900 uppercase tracking-wider">
-              NEW
-            </span>
-            <span>WebAble 2.0: AI-Powered Autonomous Accessibility Engine</span>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
-          </Link>
-        </GsapBadgeShine>
-
-        {/* Editorial Modern Serif Headline */}
-        <h1
-          ref={headlineRef}
-          className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-slate-900 dark:text-white max-w-4xl font-editorial leading-[1.08]"
-        >
-          Accessibility engineering for teams who ship with{" "}
-          <span className="italic font-normal underline decoration-emerald-500/60 decoration-wavy decoration-2">
-            AI agents
+      {/* Hero Display Section with Sharp Hairline Borders */}
+      <section className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-12 lg:p-16 flex flex-col gap-6">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-medium">
+            AI-POWERED ACCESSIBILITY ENGINEERING PLATFORM
           </span>
-        </h1>
-
-        {/* Subtitle */}
-        <p
-          ref={subtextRef}
-          className="mt-6 text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl font-normal leading-relaxed"
-        >
-          Detect WCAG 2.2 barriers, explore interactive UI states, generate grounded source code repairs, and verify with deterministic browser automation.
-        </p>
-
-        {/* Action Buttons (Emerald-600 Primary + Pill styling) */}
-        <div
-          ref={buttonsRef}
-          className="mt-8 flex flex-col sm:flex-row items-center gap-3.5 w-full sm:w-auto"
-        >
-          <EmeraldButton
-            href="/app/scan"
-            size="lg"
-            icon={<ShieldCheck className="w-4 h-4" />}
-            iconPosition="right"
-            className="w-full sm:w-auto shadow-emerald-600/30 glow-emerald-sm"
-          >
-            Launch URL Scanner
-          </EmeraldButton>
-          <EmeraldButton
-            href="/demo"
-            variant="secondary"
-            size="lg"
-            icon={<Play className="w-4 h-4 fill-current" />}
-            iconPosition="left"
-            className="w-full sm:w-auto"
-          >
-            Try Interactive Demo (12 Fixtures)
-          </EmeraldButton>
         </div>
 
-        {/* Live Interactive Product Card Preview */}
-        <div className="w-full max-w-5xl mt-14 rounded-3xl p-2 bg-gradient-to-b from-slate-200 to-slate-300/40 dark:from-slate-800 dark:to-slate-900/40 shadow-2xl">
-          <div className="w-full bg-white dark:bg-slate-950 rounded-[22px] border border-slate-200/80 dark:border-slate-800/80 p-5 sm:p-7 flex flex-col gap-6 text-left">
-            {/* Window Top Bar */}
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-                <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                <span className="ml-2 text-xs font-mono text-slate-400">
-                  WebAble AI • Chromium Engine v130 • axe-core 4.10.2
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20">
-                  Zero Database • Client-Owned State
-                </span>
-              </div>
-            </div>
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100 max-w-4xl leading-[1.08]">
+          Accessibility engineering for teams who ship with{" "}
+          <span className="italic font-serif font-normal">agents</span>.
+        </h1>
 
-            {/* Interactive Showcase Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Card 1: Detect */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-                    01. Detect
-                  </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/10 text-rose-600">
-                    4.1.2 Name, Role
-                  </span>
-                </div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Missing Accessible Button Name
-                </h4>
-                <code className="text-[11px] font-mono text-slate-500 dark:text-slate-400 p-2 rounded-lg bg-slate-100 dark:bg-slate-950 block overflow-x-auto">
-                  &lt;button class=&quot;p-2&quot;&gt;&lt;svg /&gt;&lt;/button&gt;
-                </code>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Detected deterministically by axe-core in navigation bar. Screen readers announce &quot;button&quot; with no intent.
-                </p>
-              </div>
+        <p className="text-base sm:text-lg text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed font-normal">
+          Detect deterministic WCAG 2.2 violations, explore interactive UI states, generate grounded source code repairs, and verify improvements through automated browser testing.
+        </p>
 
-              {/* Card 2: Understand & Repair */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                    02. AI Self-Repair
-                  </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600">
-                    Unified Diff
-                  </span>
-                </div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Automated AST Patch
-                </h4>
-                <code className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 p-2 rounded-lg bg-slate-100 dark:bg-slate-950 block overflow-x-auto">
-                  + aria-label=&quot;Search docs&quot;
-                </code>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Syntactically validated unified patch generated with zero external dependencies and zero hallucinated tokens.
-                </p>
-              </div>
-
-              {/* Card 3: Verify */}
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
-                    03. Verify
-                  </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-600">
-                    Playwright E2E
-                  </span>
-                </div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Deterministic Pass
-                </h4>
-                <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 text-emerald-600 text-xs font-semibold">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>toHaveAccessibleName(&apos;Search docs&apos;)</span>
-                </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Regression test executed in sandbox fixture. Verified before and after compliance delta guaranteed.
-                </p>
-              </div>
-            </div>
-          </div>
+        {/* Action Buttons Row */}
+        <div className="pt-4 flex flex-wrap items-center gap-3">
+          <Link
+            href="/app/scan"
+            className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-2"
+          >
+            <span>Start Free Scan</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <Link
+            href="/demo"
+            className="px-6 py-3 border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-850 text-neutral-800 dark:text-neutral-200 font-mono text-xs uppercase tracking-wider transition-colors flex items-center gap-2"
+          >
+            <span>Try Demo Lab (12 Fixtures)</span>
+          </Link>
         </div>
       </section>
 
-      {/* The 4 Core Pillars */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-20 border-t border-slate-200 dark:border-slate-800/80">
-        <div className="flex flex-col items-center text-center gap-3 mb-14">
-          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-            System Architecture
+      {/* Horizontal Spacer Band as specified */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+          CORE ACTION MATRIX // EXPLORE CAPABILITIES
+        </span>
+      </div>
+
+      {/* Split CTA / Action Matrix (Exact section specified in prompt!) */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 border-b border-neutral-200 dark:border-neutral-800 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-neutral-800">
+        {/* Left Cell: Large sans-serif heading + 2-line muted description */}
+        <div className="p-8 sm:p-12 flex flex-col justify-between gap-8 bg-white dark:bg-[#121212]">
+          <div className="flex flex-col gap-4">
+            <span className="font-mono text-xs uppercase tracking-wider text-emerald-600 font-semibold">
+              01 // INVESTIGATION & REPAIR
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100 leading-tight">
+              A comprehensive accessibility engineering suite built for speed.
+            </h2>
+            <p className="text-sm text-neutral-500 leading-relaxed max-w-md">
+              From automated axe-core scanning to AST-safe code repairs, WebAble AI gives engineers mathematically verifiable confidence before deploying to production.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4 text-xs font-mono text-neutral-400 uppercase tracking-wider pt-4 border-t border-neutral-200 dark:border-neutral-800">
+            <span>AXE-CORE 4.10.2</span>
+            <span>•</span>
+            <span>WCAG 2.2 LEVEL AA</span>
+            <span>•</span>
+            <span>ZERO DATABASE</span>
+          </div>
+        </div>
+
+        {/* Right Cell: 2x2 grid of bordered interactive tiles stacked above single action row */}
+        <div className="flex flex-col bg-white dark:bg-[#121212]">
+          {/* 2x2 Interactive Tiles */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+            {/* Tile 1 */}
+            <Link
+              href="/app/scan"
+              className="p-6 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors flex items-center justify-between group border-b sm:border-b-0 border-neutral-200 dark:border-neutral-800"
+            >
+              <div className="flex items-center gap-3">
+                <Globe className="w-4 h-4 text-neutral-500 group-hover:text-emerald-600 transition-colors" />
+                <span className="font-mono text-xs uppercase tracking-wider text-neutral-800 dark:text-neutral-200 group-hover:text-emerald-600 transition-colors">
+                  URL Scanner
+                </span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            </Link>
+
+            {/* Tile 2 */}
+            <Link
+              href="/app/state-explorer"
+              className="p-6 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors flex items-center justify-between group"
+            >
+              <div className="flex items-center gap-3">
+                <Sparkles className="w-4 h-4 text-neutral-500 group-hover:text-emerald-600 transition-colors" />
+                <span className="font-mono text-xs uppercase tracking-wider text-neutral-800 dark:text-neutral-200 group-hover:text-emerald-600 transition-colors">
+                  State Explorer
+                </span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:border-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+            {/* Tile 3 */}
+            <Link
+              href="/app/repair"
+              className="p-6 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors flex items-center justify-between group border-b sm:border-b-0 border-neutral-200 dark:border-neutral-800"
+            >
+              <div className="flex items-center gap-3">
+                <Wrench className="w-4 h-4 text-neutral-500 group-hover:text-emerald-600 transition-colors" />
+                <span className="font-mono text-xs uppercase tracking-wider text-neutral-800 dark:text-neutral-200 group-hover:text-emerald-600 transition-colors">
+                  Repair Studio
+                </span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            </Link>
+
+            {/* Tile 4 */}
+            <Link
+              href="/app/reports"
+              className="p-6 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors flex items-center justify-between group"
+            >
+              <div className="flex items-center gap-3">
+                <FileCode className="w-4 h-4 text-neutral-500 group-hover:text-emerald-600 transition-colors" />
+                <span className="font-mono text-xs uppercase tracking-wider text-neutral-800 dark:text-neutral-200 group-hover:text-emerald-600 transition-colors">
+                  SARIF / Reports
+                </span>
+              </div>
+              <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+            </Link>
+          </div>
+
+          {/* Full-width action row: TALK TO A HUMAN or EXPLORE 12 DEMO FIXTURES */}
+          <Link
+            href="/demo"
+            className="p-5 hover:bg-neutral-50 dark:hover:bg-neutral-850 transition-colors flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-3">
+              <Sliders className="w-4 h-4 text-emerald-600" />
+              <span className="font-mono text-xs uppercase tracking-wider font-semibold text-neutral-900 dark:text-neutral-100 group-hover:text-emerald-600 transition-colors">
+                EXPLORE 12 CONTROLLED ACCESSIBILITY FIXTURES
+              </span>
+            </div>
+            <ArrowRight className="w-4 h-4 text-neutral-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+          ARCHITECTURE // THE 4-STAGE PIPELINE
+        </span>
+      </div>
+
+      {/* 4-Pillar Architectural Grid */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="p-6 sm:p-8 flex flex-col gap-3">
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-400 font-bold">
+            01 / DETECT
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Detect. Understand. <span className="italic font-normal">Repair. Verify.</span>
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-            Never guess whether an accessibility fix actually works. WebAble AI bridges deterministic testing engines and LLM code intelligence.
+          <h3 className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Deterministic Rule Engine
+          </h3>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            Injects the official axe-core bundle inside headless Chromium browsers via Playwright. 100% grounded in WCAG 2.2 rules.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 shadow-xs hover:border-emerald-500/40 transition-colors">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
-              01
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Deterministic Detection
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Injects the industry-standard axe-core bundle via Playwright Chromium. Zero fabricated scan results, 100% grounded in WCAG 2.2 rules.
-            </p>
-          </div>
+        <div className="p-6 sm:p-8 flex flex-col gap-3 border-t sm:border-t-0 border-neutral-200 dark:border-neutral-800">
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-400 font-bold">
+            02 / EXPLORE
+          </span>
+          <h3 className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            UI State Transitions
+          </h3>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            Explores interactive transitions that static crawlers miss: modal dialogs, drawers, dropdowns, and form validation error states.
+          </p>
+        </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 shadow-xs hover:border-emerald-500/40 transition-colors">
-            <div className="w-10 h-10 rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold">
-              02
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Dynamic UI State Explorer
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Web applications don&apos;t live on static pages. Automatically triggers modals, dropdowns, drawer menus, and form invalidations to find hidden barriers.
-            </p>
-          </div>
+        <div className="p-6 sm:p-8 flex flex-col gap-3 border-t lg:border-t-0 border-neutral-200 dark:border-neutral-800">
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-400 font-bold">
+            03 / REPAIR
+          </span>
+          <h3 className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Autonomous AST Patches
+          </h3>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            Generates reviewable unified diffs and side-by-side Monaco comparisons with minimal attribute, semantic, or refactor options.
+          </p>
+        </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 shadow-xs hover:border-emerald-500/40 transition-colors">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold">
-              03
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Autonomous Code Repairs
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Produces candidate unified diffs with side-by-side Monaco comparison. Choose minimal attributes, semantic HTML tags, or full component refactors.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col gap-3 shadow-xs hover:border-emerald-500/40 transition-colors">
-            <div className="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold">
-              04
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Automated Verification
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Executes generated Playwright assertions against patched fixtures to mathematically verify that the violation is resolved before code merges.
-            </p>
-          </div>
+        <div className="p-6 sm:p-8 flex flex-col gap-3 border-t lg:border-t-0 border-neutral-200 dark:border-neutral-800">
+          <span className="font-mono text-xs uppercase tracking-wider text-neutral-400 font-bold">
+            04 / VERIFY
+          </span>
+          <h3 className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Sandbox Verification
+          </h3>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            Executes generated Playwright assertions against patched fixtures to mathematically confirm rule compliance before code merges.
+          </p>
         </div>
       </section>
 
-      {/* Zero Database & Security Guarantee */}
-      <section className="w-full max-w-7xl mx-auto px-4 py-16">
-        <div className="p-8 sm:p-12 rounded-3xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-8 relative overflow-hidden">
-          <div className="flex flex-col gap-3 max-w-xl">
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase text-emerald-400">
-              <Lock className="w-3.5 h-3.5" /> Zero Database • Complete Client Ownership
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+          ZERO DATABASE ARCHITECTURE // CLIENT-OWNED STATE
+        </span>
+      </div>
+
+      {/* Security & Stateless Guarantee Grid */}
+      <section className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        <div className="p-8 sm:p-12 flex flex-col gap-4">
+          <div className="flex items-center gap-2 text-emerald-600 font-mono text-xs uppercase tracking-wider font-semibold">
+            <Lock className="w-3.5 h-3.5" />
+            <span>Zero Database Persistence</span>
+          </div>
+          <h3 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Your source code and tokens never touch a persistent server database.
+          </h3>
+          <p className="text-xs text-neutral-500 leading-relaxed">
+            WebAble AI operates entirely through request-scoped memory, browser session storage, and client-side downloads. Export audit results in JSON, SARIF, or Markdown anytime.
+          </p>
+        </div>
+
+        <div className="p-8 sm:p-12 flex flex-col justify-between gap-6 bg-[#FAFAFA] dark:bg-[#161616]">
+          <div className="flex flex-col gap-3 font-mono text-xs text-neutral-600 dark:text-neutral-400">
+            <div className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800">
+              <span className="uppercase tracking-wider">DATABASE REQUIRED</span>
+              <span className="text-emerald-600 font-bold">NONE (0%)</span>
             </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-editorial">
-              Your source code and tokens never touch a persistent database.
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              WebAble AI operates entirely through request-scoped memory, browser session storage, and client-side downloads. Export audit results in JSON, SARIF, or Markdown anytime.
-            </p>
+            <div className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800">
+              <span className="uppercase tracking-wider">SSRF PROTECTION</span>
+              <span className="text-emerald-600 font-bold">ENFORCED</span>
+            </div>
+            <div className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800">
+              <span className="uppercase tracking-wider">EXPORT COMPLIANCE</span>
+              <span className="text-emerald-600 font-bold">OASIS SARIF v2.1</span>
+            </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0">
-            <EmeraldButton href="/app/scan" size="lg">
-              Start Free Scan
-            </EmeraldButton>
-            <EmeraldButton
-              href="/docs"
-              variant="secondary"
-              size="lg"
+          <div className="flex items-center gap-3">
+            <Link
+              href="/app/scan"
+              className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider font-medium transition-colors"
             >
-              Read Architecture Docs
-            </EmeraldButton>
+              Launch Scanner
+            </Link>
+            <Link
+              href="/docs"
+              className="px-5 py-2.5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] font-mono text-xs uppercase tracking-wider text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 transition-colors"
+            >
+              Read Docs
+            </Link>
           </div>
         </div>
       </section>

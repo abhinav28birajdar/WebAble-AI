@@ -4,16 +4,11 @@ import React, { useState } from "react";
 import {
   GitCompare,
   Upload,
-  ArrowRight,
-  ShieldCheck,
-  ShieldAlert,
   CheckCircle2,
-  AlertTriangle,
-  FileCode,
+  ShieldAlert,
 } from "lucide-react";
 import { useScanStore } from "@/lib/store/scanStore";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
-import { ScanResult, ComparisonResult, AccessibilityFinding } from "@/types/accessibility";
+import { ScanResult, ComparisonResult } from "@/types/accessibility";
 
 export default function BaselineComparison() {
   const { currentScan, baselineScan, saveBaseline } = useScanStore();
@@ -62,18 +57,20 @@ export default function BaselineComparison() {
   }
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-            <GitCompare className="w-3.5 h-3.5" />
-            Feature Group V — Baseline Comparison Engine
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+              FEATURE GROUP V // BASELINE REGRESSION COMPARISON
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Compare Against <span className="italic font-normal">Audit Baseline</span>
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Compare Against <span className="italic font-serif font-normal">Audit Baseline</span>
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+          <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
             Track accessibility regressions across CI builds and development releases. Import any historical audit JSON to calculate newly introduced vs resolved findings with zero database reliance.
           </p>
         </div>
@@ -86,9 +83,9 @@ export default function BaselineComparison() {
               onChange={handleFileUpload}
               className="hidden"
             />
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
-              <Upload className="w-4 h-4 text-emerald-600" />
-              Import Baseline JSON
+            <span className="px-4 py-2 border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-850 text-neutral-800 dark:text-neutral-200 font-mono text-xs uppercase tracking-wider transition-colors flex items-center gap-2">
+              <Upload className="w-3.5 h-3.5 text-emerald-600" />
+              <span>IMPORT BASELINE JSON</span>
             </span>
           </label>
         </div>
@@ -96,79 +93,89 @@ export default function BaselineComparison() {
 
       {/* Comparison Metrics */}
       {comparison ? (
-        <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="p-5 rounded-3xl bg-emerald-500/10 border border-emerald-500/20">
-              <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 block">
-                Resolved Issues
+        <div className="flex flex-col">
+          {/* Horizontal Spacer Band */}
+          <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+            DELTA METRICS // BASELINE: {comparison.baselineTimestamp.slice(0, 10)} ➔ CURRENT: {comparison.currentTimestamp.slice(0, 10)}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212]">
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-emerald-600 uppercase tracking-wider font-semibold">
+                RESOLVED ISSUES
               </span>
-              <span className="text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1 block">
+              <span className="font-mono text-3xl font-bold text-emerald-600">
                 +{comparison.summary.resolvedCount}
               </span>
-              <span className="text-[11px] text-emerald-700 dark:text-emerald-300">Violations fixed</span>
+              <span className="font-mono text-[10px] text-neutral-400">VIOLATIONS FIXED</span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-rose-500/10 border border-rose-500/20">
-              <span className="text-xs font-semibold text-rose-600 dark:text-rose-400 block">
-                New Regressions
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-red-600 uppercase tracking-wider font-semibold">
+                NEW REGRESSIONS
               </span>
-              <span className="text-3xl font-bold font-mono text-rose-600 dark:text-rose-400 mt-1 block">
+              <span className="font-mono text-3xl font-bold text-red-600">
                 {comparison.summary.newCount}
               </span>
-              <span className="text-[11px] text-rose-500">Newly introduced</span>
+              <span className="font-mono text-[10px] text-neutral-400">NEWLY INTRODUCED</span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <span className="text-xs font-semibold text-slate-500 block">
-                Persistent Issues
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-neutral-500 uppercase tracking-wider font-semibold">
+                PERSISTENT ISSUES
               </span>
-              <span className="text-3xl font-bold font-mono text-slate-900 dark:text-white mt-1 block">
+              <span className="font-mono text-3xl font-bold text-neutral-900 dark:text-neutral-100">
                 {comparison.summary.persistentCount}
               </span>
-              <span className="text-[11px] text-slate-400">Unresolved from baseline</span>
+              <span className="font-mono text-[10px] text-neutral-400">UNRESOLVED FROM BASELINE</span>
             </div>
 
-            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <span className="text-xs font-semibold text-slate-500 block">
-                Net Compliance Delta
+            <div className="p-6 flex flex-col gap-1">
+              <span className="font-mono text-[10px] text-neutral-500 uppercase tracking-wider font-semibold">
+                NET COMPLIANCE DELTA
               </span>
-              <span className="text-3xl font-bold font-mono text-slate-900 dark:text-white mt-1 block">
-                {comparison.summary.netChange <= 0 ? "Improving ✅" : "Regressing ⚠️"}
+              <span className="font-mono text-2xl font-bold text-neutral-900 dark:text-neutral-100">
+                {comparison.summary.netChange <= 0 ? "IMPROVING ✔" : "REGRESSING ⚠"}
               </span>
-              <span className="text-[11px] text-slate-400">
-                Delta: {comparison.summary.netChange}
+              <span className="font-mono text-[10px] text-neutral-400">
+                DELTA: {comparison.summary.netChange}
               </span>
             </div>
           </div>
 
           {/* Breakdown List */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-6">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Delta Findings Breakdown
+          <div className="p-6 border-b border-neutral-200 dark:border-neutral-800 flex flex-col gap-4 bg-white dark:bg-[#121212]">
+            <h3 className="font-mono text-xs uppercase tracking-wider font-semibold text-neutral-900 dark:text-white">
+              DELTA FINDINGS BREAKDOWN
             </h3>
+
             {comparison.resolvedFindings.length > 0 && (
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> Fixed Since Baseline ({comparison.resolvedFindings.length})
-                </span>
+              <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800">
+                <div className="h-8 px-4 bg-[#FAFAFA] dark:bg-[#161616] flex items-center font-mono text-[10px] text-emerald-600 font-semibold uppercase tracking-wider">
+                  FIXED SINCE BASELINE ({comparison.resolvedFindings.length})
+                </div>
                 {comparison.resolvedFindings.map((f) => (
-                  <div key={f.id} className="p-3 bg-emerald-500/5 rounded-xl border border-emerald-500/20 text-xs text-slate-700 dark:text-slate-300 flex justify-between">
-                    <span>{f.title}</span>
-                    <span className="font-mono text-emerald-600 font-semibold">RESOLVED</span>
+                  <div key={f.id} className="p-3 text-xs flex justify-between items-center hover:bg-neutral-50 dark:hover:bg-neutral-850">
+                    <span className="font-mono text-neutral-800 dark:text-neutral-200">{f.title}</span>
+                    <span className="font-mono text-[10px] font-semibold text-emerald-600 uppercase border border-emerald-300 px-2 py-0.5">
+                      RESOLVED
+                    </span>
                   </div>
                 ))}
               </div>
             )}
 
             {comparison.newFindings.length > 0 && (
-              <div className="flex flex-col gap-2">
-                <span className="text-xs font-bold text-rose-600 flex items-center gap-1.5">
-                  <ShieldAlert className="w-4 h-4" /> New Regressions ({comparison.newFindings.length})
-                </span>
+              <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 border border-neutral-200 dark:border-neutral-800">
+                <div className="h-8 px-4 bg-[#FAFAFA] dark:bg-[#161616] flex items-center font-mono text-[10px] text-red-600 font-semibold uppercase tracking-wider">
+                  NEW REGRESSIONS ({comparison.newFindings.length})
+                </div>
                 {comparison.newFindings.map((f) => (
-                  <div key={f.id} className="p-3 bg-rose-500/5 rounded-xl border border-rose-500/20 text-xs text-slate-700 dark:text-slate-300 flex justify-between">
-                    <span>{f.title}</span>
-                    <span className="font-mono text-rose-600 font-semibold">REGRESSION</span>
+                  <div key={f.id} className="p-3 text-xs flex justify-between items-center hover:bg-neutral-50 dark:hover:bg-neutral-850">
+                    <span className="font-mono text-neutral-800 dark:text-neutral-200">{f.title}</span>
+                    <span className="font-mono text-[10px] font-semibold text-red-600 uppercase border border-red-300 px-2 py-0.5">
+                      REGRESSION
+                    </span>
                   </div>
                 ))}
               </div>
@@ -176,24 +183,24 @@ export default function BaselineComparison() {
           </div>
         </div>
       ) : (
-        <div className="p-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl flex flex-col items-center gap-4">
-          <GitCompare className="w-10 h-10 text-slate-400" />
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+        <div className="p-16 text-center flex flex-col items-center justify-center gap-4 bg-white dark:bg-[#121212] border-b border-neutral-200 dark:border-neutral-800">
+          <GitCompare className="w-10 h-10 text-neutral-400" />
+          <h3 className="font-mono text-base uppercase tracking-wider font-semibold text-neutral-900 dark:text-white">
             Set or Import a Baseline to Compare
           </h3>
-          <p className="text-xs text-slate-500 max-w-md">
-            Click &quot;Import Baseline JSON&quot; above to load an exported audit file, or run a new scan to establish the current session as the baseline.
+          <p className="text-xs text-neutral-500 max-w-md font-mono">
+            Click &quot;IMPORT BASELINE JSON&quot; above to load an exported audit file, or establish the current session as the baseline.
           </p>
           {currentScan && (
-            <EmeraldButton
+            <button
               onClick={() => {
                 saveBaseline(currentScan);
                 setImportedBaseline(currentScan);
               }}
-              size="sm"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer"
             >
-              Set Current Scan as Baseline
-            </EmeraldButton>
+              SET CURRENT SCAN AS BASELINE
+            </button>
           )}
         </div>
       )}

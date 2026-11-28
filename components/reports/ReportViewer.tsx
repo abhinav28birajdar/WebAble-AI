@@ -1,19 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   FileText,
   Download,
   Printer,
   Copy,
   Check,
-  ShieldCheck,
-  Globe,
-  Layers,
-  Code,
+  ArrowRight,
 } from "lucide-react";
 import { useScanStore } from "@/lib/store/scanStore";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
 import {
   generateJsonReport,
   generateSarifReport,
@@ -26,15 +23,20 @@ export default function ReportViewer() {
 
   if (!currentScan) {
     return (
-      <div className="w-full max-w-4xl mx-auto px-4 py-16 text-center flex flex-col items-center gap-4">
-        <FileText className="w-12 h-12 text-slate-400" />
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+      <div className="w-full flex flex-col items-center justify-center py-20 px-6 text-center bg-white dark:bg-[#121212] select-none border-b border-neutral-200 dark:border-neutral-800">
+        <FileText className="w-10 h-10 text-neutral-400 mb-4" />
+        <h2 className="font-mono text-base uppercase tracking-wider font-semibold text-neutral-900 dark:text-neutral-100">
           No Scan Report in Current Session
         </h2>
-        <p className="text-sm text-slate-500 max-w-md">
-          Execute a scan on any website or test our interactive demo lab to generate machine-readable JSON, SARIF, and Markdown reports.
+        <p className="text-xs text-neutral-500 max-w-md mt-2 mb-6 font-mono">
+          Execute a scan on any public URL or test our interactive demo lab to generate machine-readable JSON, SARIF, and Markdown reports.
         </p>
-        <EmeraldButton href="/app/scan">Go to Scanner</EmeraldButton>
+        <Link
+          href="/app/scan"
+          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors"
+        >
+          GO TO URL SCANNER
+        </Link>
       </div>
     );
   }
@@ -60,140 +62,153 @@ export default function ReportViewer() {
   const mdReport = generateMarkdownReport(currentScan);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-            <FileText className="w-3.5 h-3.5" />
-            Feature Group U — Accessibility Reports Engine
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+              FEATURE GROUP U // ACCESSIBILITY REPORTS ENGINE
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Export <span className="italic font-normal">&amp;</span> Compliance Reports
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Export <span className="italic font-serif font-normal">&amp;</span> Compliance Reports
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Export audit results in standard formats: JSON, SARIF (for GitHub Actions Code Scanning), and formatted Markdown.
+          <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+            Export audit results in standard formats: JSON, OASIS SARIF v2.1 (for GitHub Actions Code Scanning), and formatted Markdown.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <EmeraldButton
+        <div className="flex items-center gap-2.5">
+          <button
             onClick={() => window.print()}
-            variant="outline"
-            size="sm"
-            icon={<Printer className="w-4 h-4" />}
-            iconPosition="left"
+            className="px-4 py-2 border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-850 text-neutral-800 dark:text-neutral-200 font-mono text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer"
           >
-            Print / PDF
-          </EmeraldButton>
+            <Printer className="w-3.5 h-3.5" />
+            <span>PRINT / PDF</span>
+          </button>
         </div>
       </div>
 
-      {/* Export Format Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        STANDARDIZED EXPORT MATRIX // 3 RECOGNIZED FORMATS
+      </div>
+
+      {/* 3-Column Export Formats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212]">
         {/* JSON */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Raw JSON
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-              .json
-            </span>
+        <div className="p-6 flex flex-col justify-between gap-6 hover:bg-neutral-50/50 dark:hover:bg-neutral-850/50 transition-colors">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between font-mono text-xs">
+              <span className="font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">
+                RAW JSON DATASET
+              </span>
+              <span className="px-1.5 py-0.5 border border-neutral-200 dark:border-neutral-800 text-[10px] text-neutral-500">
+                .json
+              </span>
+            </div>
+            <p className="text-xs text-neutral-500 leading-relaxed font-sans">
+              Full structured scan dataset including DOM selectors, bounding boxes, and AI repair candidates.
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Full structured scan dataset including DOM snippets, bounding boxes, and AI repair objects.
-          </p>
-          <div className="mt-auto flex items-center gap-2 pt-2">
-            <EmeraldButton
-              size="sm"
+
+          <div className="flex items-center gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800">
+            <button
               onClick={() => downloadFile(jsonReport, "webable-scan.json", "application/json")}
-              icon={<Download className="w-3.5 h-3.5" />}
-              className="flex-1"
+              className="flex-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              Download
-            </EmeraldButton>
+              <Download className="w-3 h-3" />
+              <span>DOWNLOAD</span>
+            </button>
             <button
               onClick={() => handleCopy(jsonReport, "json")}
-              className="p-2 rounded-full border border-slate-200 dark:border-slate-800 hover:bg-slate-100 text-slate-600"
+              className="p-2 border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
               title="Copy JSON"
             >
-              {copiedFormat === "json" ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedFormat === "json" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
 
         {/* SARIF */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              SARIF v2.1.0
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-600 font-semibold">
-              CI / GitHub
-            </span>
+        <div className="p-6 flex flex-col justify-between gap-6 hover:bg-neutral-50/50 dark:hover:bg-neutral-850/50 transition-colors">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between font-mono text-xs">
+              <span className="font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">
+                SARIF v2.1.0
+              </span>
+              <span className="px-1.5 py-0.5 border border-neutral-200 dark:border-neutral-800 text-[10px] text-purple-600 font-semibold">
+                GITHUB CI
+              </span>
+            </div>
+            <p className="text-xs text-neutral-500 leading-relaxed font-sans">
+              Industry standard OASIS SARIF format for direct upload to GitHub Security Code Scanning and PR checks.
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Industry standard OASIS SARIF format for ingestion into GitHub Security Code Scanning and CI pipelines.
-          </p>
-          <div className="mt-auto flex items-center gap-2 pt-2">
-            <EmeraldButton
-              size="sm"
+
+          <div className="flex items-center gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800">
+            <button
               onClick={() => downloadFile(sarifReport, "webable-report.sarif", "application/json")}
-              icon={<Download className="w-3.5 h-3.5" />}
-              className="flex-1"
+              className="flex-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              Download
-            </EmeraldButton>
+              <Download className="w-3 h-3" />
+              <span>DOWNLOAD</span>
+            </button>
             <button
               onClick={() => handleCopy(sarifReport, "sarif")}
-              className="p-2 rounded-full border border-slate-200 dark:border-slate-800 hover:bg-slate-100 text-slate-600"
+              className="p-2 border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
               title="Copy SARIF"
             >
-              {copiedFormat === "sarif" ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedFormat === "sarif" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
 
         {/* Markdown */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Markdown (.md)
-            </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">
-              README / Docs
-            </span>
+        <div className="p-6 flex flex-col justify-between gap-6 hover:bg-neutral-50/50 dark:hover:bg-neutral-850/50 transition-colors">
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between font-mono text-xs">
+              <span className="font-semibold uppercase tracking-wider text-neutral-900 dark:text-white">
+                MARKDOWN SUMMARY
+              </span>
+              <span className="px-1.5 py-0.5 border border-neutral-200 dark:border-neutral-800 text-[10px] text-neutral-500">
+                .md
+              </span>
+            </div>
+            <p className="text-xs text-neutral-500 leading-relaxed font-sans">
+              Executive accessibility summary ready to paste into GitHub Pull Request descriptions or audit docs.
+            </p>
           </div>
-          <p className="text-xs text-slate-500">
-            Executive accessibility summary ready to paste into GitHub Pull Request descriptions or audit docs.
-          </p>
-          <div className="mt-auto flex items-center gap-2 pt-2">
-            <EmeraldButton
-              size="sm"
+
+          <div className="flex items-center gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800">
+            <button
               onClick={() => downloadFile(mdReport, "webable-audit.md", "text/markdown")}
-              icon={<Download className="w-3.5 h-3.5" />}
-              className="flex-1"
+              className="flex-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              Download
-            </EmeraldButton>
+              <Download className="w-3 h-3" />
+              <span>DOWNLOAD</span>
+            </button>
             <button
               onClick={() => handleCopy(mdReport, "md")}
-              className="p-2 rounded-full border border-slate-200 dark:border-slate-800 hover:bg-slate-100 text-slate-600"
+              className="p-2 border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-100 text-neutral-600 dark:text-neutral-300 transition-colors cursor-pointer"
               title="Copy Markdown"
             >
-              {copiedFormat === "md" ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedFormat === "md" ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Markdown Preview Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col gap-4">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-          Report Preview
-        </h3>
-        <pre className="p-6 rounded-2xl bg-slate-950 text-slate-300 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800 max-h-[460px]">
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        REPORT PREVIEW BENCH // LIVE GENERATION
+      </div>
+
+      {/* Markdown Preview Viewer */}
+      <div className="p-6 bg-white dark:bg-[#121212] border-b border-neutral-200 dark:border-neutral-800">
+        <pre className="p-6 bg-[#161616] text-neutral-200 font-mono text-xs overflow-x-auto leading-relaxed border border-neutral-800 max-h-[460px]">
           {mdReport}
         </pre>
       </div>

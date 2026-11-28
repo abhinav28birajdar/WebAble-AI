@@ -10,17 +10,13 @@ import {
   XCircle,
   Copy,
   Check,
-  Code,
   Sparkles,
-  ArrowRight,
-  Eye,
-  RefreshCw,
   Terminal,
+  RefreshCw,
+  ArrowRight,
 } from "lucide-react";
 import { ACCESSIBILITY_SCENARIOS } from "@/lib/fixtures/scenarios";
 import { DemoScenario } from "@/types/accessibility";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
-import { getSeverityBadgeColor } from "@/lib/utils";
 
 export default function InteractiveLab() {
   const [selectedScenario, setSelectedScenario] = useState<DemoScenario>(
@@ -31,14 +27,7 @@ export default function InteractiveLab() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedTest, setCopiedTest] = useState(false);
 
-  // Dynamic interactive playground state
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [dropdownValue, setDropdownValue] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [activeSubTab, setActiveSubTab] = useState(0);
-  const [cartCount, setCartCount] = useState(2);
   const [emailInput, setEmailInput] = useState("");
-  const [passwordError, setPasswordError] = useState(true);
 
   const handleRunAudit = () => {
     setTestRun("running");
@@ -48,12 +37,12 @@ export default function InteractiveLab() {
       } else {
         setTestRun("passed");
         confetti({
-          particleCount: 80,
+          particleCount: 70,
           spread: 60,
           origin: { y: 0.6 },
         });
       }
-    }, 600);
+    }, 500);
   };
 
   const handleApplyFix = () => {
@@ -62,11 +51,11 @@ export default function InteractiveLab() {
     setTimeout(() => {
       setTestRun("passed");
       confetti({
-        particleCount: 100,
-        spread: 70,
+        particleCount: 80,
+        spread: 60,
         origin: { y: 0.6 },
       });
-    }, 500);
+    }, 400);
   };
 
   const handleCopy = (text: string, type: "code" | "test") => {
@@ -80,358 +69,308 @@ export default function InteractiveLab() {
     }
   };
 
-  const badgeColor = getSeverityBadgeColor(selectedScenario.severity);
-
   return (
-    <div className="flex flex-col gap-8 w-full max-w-7xl mx-auto px-4 py-8">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Mode 3 — Interactive Accessibility Laboratory
+    <div className="flex flex-col w-full bg-white dark:bg-[#121212] select-none">
+      {/* Header Band */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-medium">
+              MODE 03 // INTERACTIVE ACCESSIBILITY LABORATORY
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Deliberately Broken Components <span className="italic font-normal">vs</span> Autonomous AI Repairs
+          <h1 className="text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Deliberately Broken Components <span className="text-neutral-400 font-normal">vs</span> Autonomous AI Repairs
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Test real WCAG 2.2 violations in an isolated sandbox. Run deterministic axe-core audits, observe screen reader failures, and apply verified code fixes with 1-click verification. Works 100% offline without requiring API keys.
+          <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+            Test 12 real WCAG 2.2 violations in an isolated sandbox. Run deterministic axe-core audits, observe screen reader failures, and apply verified code fixes. Works 100% offline.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <EmeraldButton
-            onClick={handleRunAudit}
-            isLoading={testRun === "running"}
-            icon={<Play className="w-4 h-4 fill-current" />}
-            iconPosition="left"
-          >
-            Run Axe-Core Audit
-          </EmeraldButton>
-        </div>
+        <button
+          onClick={handleRunAudit}
+          disabled={testRun === "running"}
+          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-2 cursor-pointer shrink-0 disabled:opacity-50"
+        >
+          {testRun === "running" ? (
+            <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Play className="w-3.5 h-3.5 fill-current" />
+          )}
+          <span>Run Axe-Core Audit</span>
+        </button>
       </div>
 
-      {/* Main Studio Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left Scenario Selector (4 columns) */}
-        <div className="lg:col-span-4 flex flex-col gap-2.5 max-h-[760px] overflow-y-auto pr-2">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between">
-            <span>12 Controlled Scenarios</span>
-            <span className="text-[11px] font-normal lowercase">WCAG 2.2 A / AA</span>
+      {/* Main Split Grid: Left Scenario Table / Right Interactive Workbench */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:border-neutral-800 border-b border-neutral-200 dark:border-neutral-800">
+        {/* Left: 12 Controlled Scenarios Table (5 cols) */}
+        <div className="lg:col-span-5 flex flex-col bg-[#FAFAFA] dark:bg-[#161616]">
+          <div className="h-10 px-4 bg-[#FAFAFA] dark:bg-[#141414] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+              SCENARIO INDEX (12 FIXTURES)
+            </span>
+            <span className="font-mono text-[10px] text-neutral-400">WCAG 2.2 A / AA</span>
           </div>
 
-          {ACCESSIBILITY_SCENARIOS.map((scen, idx) => {
-            const isSelected = selectedScenario.id === scen.id;
-            const itemBadge = getSeverityBadgeColor(scen.severity);
-            return (
-              <button
-                key={scen.id}
-                onClick={() => {
-                  setSelectedScenario(scen);
-                  setActiveTab("broken");
-                  setTestRun("idle");
-                }}
-                className={`text-left p-3.5 rounded-2xl border transition-all duration-200 flex flex-col gap-2 cursor-pointer ${
-                  isSelected
-                    ? "bg-emerald-500/10 dark:bg-emerald-950/40 border-emerald-500/40 shadow-xs"
-                    : "bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-850"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    #{idx + 1} • {scen.category}
-                  </span>
-                  <span
-                    className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase border ${itemBadge.bg} ${itemBadge.text} ${itemBadge.border}`}
-                  >
-                    {scen.severity}
-                  </span>
-                </div>
-                <h4
-                  className={`text-sm font-semibold leading-snug ${
-                    isSelected ? "text-emerald-700 dark:text-emerald-300" : "text-slate-900 dark:text-slate-200"
-                  }`}
-                >
-                  {scen.title}
-                </h4>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
-                  {scen.wcagCriteria}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Right Interactive Area (8 columns) */}
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          {/* Component Sandbox Card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs flex flex-col gap-5">
-            {/* Tab controls: Broken vs Fixed */}
-            <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-full">
+          <div className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800 max-h-[720px] overflow-y-auto">
+            {ACCESSIBILITY_SCENARIOS.map((scen, idx) => {
+              const isSelected = selectedScenario.id === scen.id;
+              return (
                 <button
+                  key={scen.id}
                   onClick={() => {
+                    setSelectedScenario(scen);
                     setActiveTab("broken");
                     setTestRun("idle");
                   }}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "broken"
-                      ? "bg-rose-500 text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  className={`p-4 text-left transition-colors flex flex-col gap-1.5 cursor-pointer ${
+                    isSelected
+                      ? "bg-white dark:bg-[#121212] border-l-2 border-emerald-600"
+                      : "hover:bg-neutral-100/70 dark:hover:bg-neutral-800/60"
                   }`}
                 >
-                  <XCircle className="w-3.5 h-3.5" />
-                  Broken (Original)
-                </button>
-                <button
-                  onClick={() => {
-                    setActiveTab("fixed");
-                    setTestRun("idle");
-                  }}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    activeTab === "fixed"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Repaired (Accessible)
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {activeTab === "broken" && (
-                  <EmeraldButton
-                    size="sm"
-                    onClick={handleApplyFix}
-                    icon={<Sparkles className="w-3.5 h-3.5" />}
-                    iconPosition="left"
-                  >
-                    Auto-Repair With AI
-                  </EmeraldButton>
-                )}
-              </div>
-            </div>
-
-            {/* Test Status Banner */}
-            {testRun !== "idle" && (
-              <div
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs font-medium animate-in fade-in duration-300 ${
-                  testRun === "running"
-                    ? "bg-blue-500/10 text-blue-600 border-blue-500/20"
-                    : testRun === "failed"
-                    ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30"
-                    : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  {testRun === "running" && <RefreshCw className="w-4 h-4 animate-spin text-blue-500" />}
-                  {testRun === "failed" && <ShieldAlert className="w-4 h-4 text-rose-500" />}
-                  {testRun === "passed" && <ShieldCheck className="w-4 h-4 text-emerald-500" />}
-                  <span>
-                    {testRun === "running" && "Injecting axe-core and evaluating accessibility rules..."}
-                    {testRun === "failed" &&
-                      `VIOLATION CONFIRMED: ${selectedScenario.wcagCriteria}. Deterministic failure detected.`}
-                    {testRun === "passed" &&
-                      "ALL ACCESSIBILITY CHECKS PASSED: Element complies with WCAG 2.2 AA specifications."}
-                  </span>
-                </div>
-                {testRun === "failed" && (
-                  <button
-                    onClick={handleApplyFix}
-                    className="underline font-semibold hover:text-rose-700 cursor-pointer"
-                  >
-                    Apply Fix Now
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Live Interactive Component Rendering Box */}
-            <div className="bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800/80 rounded-2xl p-8 min-h-[220px] flex items-center justify-center relative overflow-hidden">
-              <div className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Live Component Preview
-              </div>
-
-              {/* Render dynamic interactive simulation based on scenario id */}
-              <div className="w-full max-w-md">
-                {selectedScenario.id === "missing-button-name" && (
-                  <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <span className="text-sm font-medium">Header Search Bar</span>
-                    {activeTab === "broken" ? (
-                      /* Broken button: Icon only, no aria-label */
-                      <button
-                        onClick={() => alert("Search clicked (Screen reader will announce merely: 'button')")}
-                        className="p-2.5 rounded-lg bg-slate-900 text-white dark:bg-slate-800 hover:bg-slate-800"
-                        title="" // Intentionally missing title
-                      >
-                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                      </button>
-                    ) : (
-                      /* Fixed button: explicit aria-label + focus ring */
-                      <button
-                        aria-label="Search site documentation"
-                        onClick={() => alert("Search clicked (Screen reader announces: 'Search site documentation, button')")}
-                        className="p-2.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-                      >
-                        <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                        <span className="sr-only">Search site documentation</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {selectedScenario.id === "missing-image-alt" && (
-                  <div className="flex flex-col gap-3 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <div className="w-full h-32 bg-gradient-to-r from-emerald-600/20 to-teal-600/30 rounded-lg flex items-center justify-center border border-dashed border-emerald-500/40 relative">
-                      {activeTab === "broken" ? (
-                        /* Missing alt text */
-                        <div className="text-center p-2">
-                          <span className="text-xs text-rose-500 font-mono font-semibold">
-                            &lt;img src=&quot;/chart.png&quot; /&gt; (Missing alt attribute)
-                          </span>
-                        </div>
-                      ) : (
-                        /* Alt text included */
-                        <div className="text-center p-2">
-                          <span className="text-xs text-emerald-600 dark:text-emerald-400 font-mono font-semibold">
-                            alt=&quot;Bar chart illustrating quarterly accessibility compliance growth&quot;
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                    <span className="text-xs text-slate-500 text-center">
-                      {activeTab === "broken"
-                        ? "Assistive technology vocalizes: 'chart.png graphic'"
-                        : "Assistive technology vocalizes informative visual explanation."}
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[10px] text-neutral-400">
+                      #{String(idx + 1).padStart(2, "0")} // {scen.category}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] uppercase font-bold px-1.5 py-0.2 ${
+                        scen.severity === "critical"
+                          ? "bg-rose-500/10 text-rose-600"
+                          : scen.severity === "serious"
+                          ? "bg-amber-500/10 text-amber-600"
+                          : "bg-neutral-200 dark:bg-neutral-800 text-neutral-600"
+                      }`}
+                    >
+                      {scen.severity}
                     </span>
                   </div>
-                )}
-
-                {selectedScenario.id === "missing-input-label" && (
-                  <div className="flex flex-col gap-2 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    {activeTab === "broken" ? (
-                      /* Input without label */
-                      <div className="flex gap-2">
-                        <input
-                          type="email"
-                          placeholder="Enter your email address"
-                          value={emailInput}
-                          onChange={(e) => setEmailInput(e.target.value)}
-                          className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none"
-                        />
-                        <button className="px-3 py-2 text-xs bg-slate-900 text-white rounded-lg">Submit</button>
-                      </div>
-                    ) : (
-                      /* Programmatically connected label */
-                      <div className="flex flex-col gap-1.5">
-                        <label htmlFor="accessible-email-field" className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                          Work Email Address <span className="text-emerald-500">*</span>
-                        </label>
-                        <div className="flex gap-2">
-                          <input
-                            id="accessible-email-field"
-                            type="email"
-                            required
-                            placeholder="colleague@domain.com"
-                            value={emailInput}
-                            onChange={(e) => setEmailInput(e.target.value)}
-                            className="flex-1 px-3 py-2 text-sm border rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                          />
-                          <button className="px-4 py-2 text-xs bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700">
-                            Submit
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedScenario.id === "insufficient-contrast" && (
-                  <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">Billing Policy Terms</h4>
-                    {activeTab === "broken" ? (
-                      <p className="text-[#94a3b8] text-sm">
-                        Contrast Ratio: 2.31:1 ❌ (Fails WCAG 4.5:1 minimum requirement)
-                      </p>
-                    ) : (
-                      <p className="text-slate-700 dark:text-slate-200 text-sm font-medium">
-                        Contrast Ratio: 7.42:1 ✅ (Exceeds WCAG 4.5:1 AA standard)
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Generic interactive preview for other scenarios */}
-                {![
-                  "missing-button-name",
-                  "missing-image-alt",
-                  "missing-input-label",
-                  "insufficient-contrast",
-                ].includes(selectedScenario.id) && (
-                  <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col gap-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                        {selectedScenario.title}
-                      </span>
-                      <span className="text-xs font-mono text-emerald-600">
-                        {activeTab === "broken" ? "Violating DOM" : "Remediated DOM"}
-                      </span>
-                    </div>
-                    <pre className="p-3 rounded-lg bg-slate-100 dark:bg-slate-950 text-xs font-mono overflow-x-auto text-slate-800 dark:text-slate-200">
-                      {activeTab === "broken" ? selectedScenario.badCode : selectedScenario.fixedCode}
-                    </pre>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Explanation & Remediation Details */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="p-4 rounded-2xl bg-rose-500/5 border border-rose-500/20 flex flex-col gap-1.5">
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                  <XCircle className="w-4 h-4" /> Why It Fails
-                </span>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {selectedScenario.whyFails}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 flex flex-col gap-1.5">
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" /> How To Fix
-                </span>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {selectedScenario.howFixed}
-                </p>
-              </div>
-            </div>
+                  <h4
+                    className={`text-xs font-semibold ${
+                      isSelected ? "text-emerald-700 dark:text-emerald-400" : "text-neutral-900 dark:text-neutral-100"
+                    }`}
+                  >
+                    {scen.title}
+                  </h4>
+                  <span className="font-mono text-[10px] text-neutral-400 truncate">
+                    {scen.wcagCriteria}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Code Inspection & Playwright Test Generator Card */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-emerald-600" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Automated Playwright Regression Test
-                </h3>
-              </div>
+        {/* Right: Interactive Workbench & Code Diff (7 cols) */}
+        <div className="lg:col-span-7 flex flex-col bg-white dark:bg-[#121212]">
+          {/* Mode Switcher Tabs */}
+          <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616]">
+            <div className="flex items-center divide-x divide-neutral-200 dark:divide-neutral-800 font-mono text-xs uppercase tracking-wider">
               <button
-                onClick={() => handleCopy(selectedScenario.playwrightTest, "test")}
-                className="text-xs font-medium text-slate-500 hover:text-emerald-600 flex items-center gap-1 p-1 cursor-pointer"
+                onClick={() => {
+                  setActiveTab("broken");
+                  setTestRun("idle");
+                }}
+                className={`px-4 py-2.5 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === "broken"
+                    ? "bg-white dark:bg-[#121212] text-rose-600 font-bold border-t-2 border-rose-500"
+                    : "text-neutral-500 hover:text-neutral-900"
+                }`}
               >
-                {copiedTest ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedTest ? "Copied" : "Copy Test"}</span>
+                <XCircle className="w-3.5 h-3.5" />
+                <span>Broken (Original)</span>
+              </button>
+              <button
+                onClick={() => {
+                  setActiveTab("fixed");
+                  setTestRun("idle");
+                }}
+                className={`px-4 py-2.5 transition-colors cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === "fixed"
+                    ? "bg-white dark:bg-[#121212] text-emerald-600 font-bold border-t-2 border-emerald-600"
+                    : "text-neutral-500 hover:text-neutral-900"
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Repaired (Accessible)</span>
               </button>
             </div>
 
-            <pre className="p-4 rounded-2xl bg-slate-950 text-slate-200 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
+            {activeTab === "broken" && (
+              <button
+                onClick={handleApplyFix}
+                className="mr-3 px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-[11px] uppercase tracking-wider font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>Auto-Repair</span>
+              </button>
+            )}
+          </div>
+
+          {/* Test Status Bar */}
+          {testRun !== "idle" && (
+            <div
+              className={`p-3 border-b border-neutral-200 dark:border-neutral-800 font-mono text-xs flex items-center justify-between ${
+                testRun === "running"
+                  ? "bg-sky-500/10 text-sky-600"
+                  : testRun === "failed"
+                  ? "bg-rose-500/10 text-rose-600"
+                  : "bg-emerald-500/10 text-emerald-600"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {testRun === "running" && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                {testRun === "failed" && <ShieldAlert className="w-3.5 h-3.5" />}
+                {testRun === "passed" && <ShieldCheck className="w-3.5 h-3.5" />}
+                <span>
+                  {testRun === "running" && "EVALUATING AXE-CORE WCAG RULES..."}
+                  {testRun === "failed" && `VIOLATION CONFIRMED // ${selectedScenario.wcagCriteria}`}
+                  {testRun === "passed" && "CHECKS PASSED // WCAG 2.2 AA CONFORMANCE VERIFIED"}
+                </span>
+              </div>
+              {testRun === "failed" && (
+                <button onClick={handleApplyFix} className="underline uppercase font-bold cursor-pointer">
+                  APPLY FIX
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Live Component Sandbox Preview */}
+          <div className="p-8 sm:p-10 border-b border-neutral-200 dark:border-neutral-800 min-h-[220px] flex items-center justify-center bg-[#FAFAFA]/50 dark:bg-[#141414]/50">
+            <div className="w-full max-w-sm">
+              {selectedScenario.id === "missing-button-name" && (
+                <div className="p-4 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] flex items-center justify-between">
+                  <span className="font-mono text-xs uppercase tracking-wider text-neutral-600">HEADER SEARCH TRIGGER</span>
+                  {activeTab === "broken" ? (
+                    <button
+                      onClick={() => alert("Search clicked (Screen reader will vocalize: 'button')")}
+                      className="p-2 bg-neutral-900 text-white"
+                      title=""
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <button
+                      aria-label="Search site documentation"
+                      onClick={() => alert("Search clicked (Screen reader announces: 'Search site documentation, button')")}
+                      className="p-2 bg-emerald-600 text-white focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    >
+                      <svg aria-hidden="true" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                      <span className="sr-only">Search site documentation</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {selectedScenario.id === "missing-input-label" && (
+                <div className="p-4 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] flex flex-col gap-2">
+                  {activeTab === "broken" ? (
+                    <div className="flex gap-2">
+                      <input
+                        type="email"
+                        placeholder="Enter email address"
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
+                        className="flex-1 px-3 py-2 text-xs border border-neutral-200 dark:border-neutral-800 font-mono"
+                      />
+                      <button className="px-3 py-2 text-xs font-mono bg-neutral-900 text-white uppercase">SUBMIT</button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="accessible-email-field" className="font-mono text-xs uppercase tracking-wider text-neutral-600">
+                        WORK EMAIL ADDRESS <span className="text-emerald-600">*</span>
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          id="accessible-email-field"
+                          type="email"
+                          required
+                          placeholder="colleague@domain.com"
+                          value={emailInput}
+                          onChange={(e) => setEmailInput(e.target.value)}
+                          className="flex-1 px-3 py-2 text-xs border border-neutral-300 dark:border-neutral-700 font-mono focus:ring-2 focus:ring-emerald-500"
+                        />
+                        <button className="px-4 py-2 text-xs font-mono bg-emerald-600 text-white uppercase font-bold">
+                          SUBMIT
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {selectedScenario.id === "insufficient-contrast" && (
+                <div className="p-5 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] flex flex-col gap-1">
+                  <span className="font-mono text-xs uppercase font-bold text-neutral-900 dark:text-neutral-100">
+                    SUBSCRIPTION BILLING TERMS
+                  </span>
+                  {activeTab === "broken" ? (
+                    <p className="text-[#94a3b8] text-xs font-mono">
+                      Contrast Ratio: 2.31:1 ❌ (Fails WCAG 4.5:1 minimum threshold)
+                    </p>
+                  ) : (
+                    <p className="text-neutral-800 dark:text-neutral-200 text-xs font-mono font-bold">
+                      Contrast Ratio: 7.42:1 ✅ (Exceeds WCAG 4.5:1 AA standard)
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {!["missing-button-name", "missing-input-label", "insufficient-contrast"].includes(selectedScenario.id) && (
+                <div className="p-4 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212] flex flex-col gap-2">
+                  <span className="font-mono text-[10px] text-neutral-400 uppercase">
+                    {activeTab === "broken" ? "VIOLATING DOM" : "REMEDIATED DOM"}
+                  </span>
+                  <pre className="p-3 bg-neutral-100 dark:bg-[#161616] text-[11px] font-mono text-neutral-800 dark:text-neutral-200 overflow-x-auto">
+                    {activeTab === "broken" ? selectedScenario.badCode : selectedScenario.fixedCode}
+                  </pre>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Why It Fails vs How To Fix Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800 text-xs">
+            <div className="p-5 flex flex-col gap-1.5 bg-rose-500/5">
+              <span className="font-mono text-xs uppercase tracking-wider text-rose-600 font-bold flex items-center gap-1.5">
+                <XCircle className="w-3.5 h-3.5" /> WHY IT FAILS
+              </span>
+              <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                {selectedScenario.whyFails}
+              </p>
+            </div>
+            <div className="p-5 flex flex-col gap-1.5 bg-emerald-500/5">
+              <span className="font-mono text-xs uppercase tracking-wider text-emerald-600 font-bold flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5" /> HOW TO FIX
+              </span>
+              <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                {selectedScenario.howFixed}
+              </p>
+            </div>
+          </div>
+
+          {/* Automated Playwright Spec */}
+          <div className="flex flex-col">
+            <div className="h-9 px-4 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-500 font-semibold flex items-center gap-2">
+                <Terminal className="w-3.5 h-3.5 text-emerald-600" />
+                PLAYWRIGHT REGRESSION ASSERTION
+              </span>
+              <button
+                onClick={() => handleCopy(selectedScenario.playwrightTest, "test")}
+                className="font-mono text-[10px] uppercase text-neutral-500 hover:text-emerald-600 cursor-pointer flex items-center gap-1"
+              >
+                {copiedTest ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                <span>{copiedTest ? "COPIED" : "COPY TEST"}</span>
+              </button>
+            </div>
+            <pre className="p-4 bg-neutral-900 text-neutral-200 font-mono text-[11px] overflow-x-auto leading-relaxed">
               {selectedScenario.playwrightTest}
             </pre>
           </div>

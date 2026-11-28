@@ -26,32 +26,32 @@ export function EmeraldButton({
   ...props
 }: EmeraldButtonProps) {
   const baseStyles =
-    "inline-flex items-center justify-center font-medium rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer";
+    "inline-flex items-center justify-center font-mono text-xs uppercase tracking-wider font-semibold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-600 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer rounded-none";
 
   const sizeStyles = {
-    sm: "text-xs px-3.5 py-1.5 gap-1.5",
-    md: "text-sm px-5 py-2.5 gap-2",
-    lg: "text-base px-7 py-3.5 gap-2.5 font-semibold",
+    sm: "px-3 py-1.5 gap-1.5 text-[11px]",
+    md: "px-5 py-2.5 gap-2 text-xs",
+    lg: "px-6 py-3.5 gap-2.5 text-xs",
   };
 
   const variantStyles = {
     primary:
-      "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-md shadow-emerald-700/20 hover:shadow-lg hover:shadow-emerald-700/30 hover:-translate-y-0.5",
+      "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-none",
     secondary:
-      "bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 hover:-translate-y-0.5",
+      "bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 shadow-none",
     outline:
-      "border border-emerald-600/40 hover:border-emerald-600 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/30 hover:-translate-y-0.5",
+      "border border-neutral-200 dark:border-neutral-800 hover:border-emerald-600 text-neutral-800 dark:text-neutral-200 hover:text-emerald-600 hover:bg-neutral-50 dark:hover:bg-neutral-850 shadow-none",
     ghost:
-      "text-neutral-700 hover:text-emerald-600 dark:text-neutral-300 dark:hover:text-emerald-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/60",
+      "text-neutral-700 hover:text-emerald-600 dark:text-neutral-300 dark:hover:text-emerald-400 hover:bg-neutral-50 dark:hover:bg-neutral-850 shadow-none",
     danger:
-      "bg-rose-600 hover:bg-rose-700 text-white shadow-md shadow-rose-600/20 hover:-translate-y-0.5",
+      "bg-rose-600 hover:bg-rose-700 text-white shadow-none",
   };
 
   const content = (
     <>
       {isLoading && (
         <svg
-          className="animate-spin -ml-1 mr-2 h-4 w-4 text-current"
+          className="animate-spin -ml-1 mr-2 h-3.5 w-3.5 text-current"
           fill="none"
           viewBox="0 0 24 24"
         >
@@ -70,13 +70,9 @@ export function EmeraldButton({
           />
         </svg>
       )}
-      {!isLoading && icon && iconPosition === "left" && (
-        <span className="shrink-0">{icon}</span>
-      )}
+      {icon && iconPosition === "left" && <span className="shrink-0">{icon}</span>}
       <span>{children}</span>
-      {!isLoading && icon && iconPosition === "right" && (
-        <span className="shrink-0">{icon}</span>
-      )}
+      {icon && iconPosition === "right" && <span className="shrink-0">{icon}</span>}
     </>
   );
 
@@ -93,8 +89,8 @@ export function EmeraldButton({
 
   return (
     <button
-      disabled={disabled || isLoading}
       className={cn(baseStyles, sizeStyles[size], variantStyles[variant], className)}
+      disabled={disabled || isLoading}
       {...props}
     >
       {content}

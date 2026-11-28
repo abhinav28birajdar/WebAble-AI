@@ -5,18 +5,13 @@ import {
   Sparkles,
   Layers,
   ArrowRight,
-  ShieldAlert,
-  Play,
-  CheckCircle2,
-  Terminal,
-  MousePointer,
-  Maximize2,
   Copy,
   Check,
+  Play,
+  Terminal,
 } from "lucide-react";
 import { useScanStore } from "@/lib/store/scanStore";
 import { UIState } from "@/types/accessibility";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
 
 export default function StateGraph() {
   const { currentScan } = useScanStore();
@@ -98,91 +93,92 @@ test('Replay state flow and verify accessibility across transitions', async ({ p
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Feature Group C — Dynamic UI State Explorer
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+              FEATURE GROUP C // DYNAMIC TRANSITIONS
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Interactive UI State <span className="italic font-normal">&amp;</span> Transition Graph
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            UI State <span className="italic font-serif font-normal">&amp;</span> Transition Graph
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Modern websites change state dynamically. WebAble AI tests accessibility not just on static HTML, but across interactive transitions: dialog triggers, menus, accordions, and validation states.
+          <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+            Modern websites change state dynamically. WebAble AI tests accessibility not just on static HTML, but across interactive transitions: dialog triggers, menus, accordions, and error states.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <EmeraldButton onClick={handleCopy} icon={<Copy className="w-4 h-4" />}>
-            {copiedPlaywright ? "Copied Replay Script" : "Export Playwright Replay"}
-          </EmeraldButton>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={handleCopy}
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            {copiedPlaywright ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copiedPlaywright ? "COPIED PLAYWRIGHT" : "EXPORT PLAYWRIGHT REPLAY"}</span>
+          </button>
         </div>
       </div>
 
-      {/* Visual State Graph Canvas */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden flex flex-col gap-6">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-            <Layers className="w-4 h-4 text-emerald-500" />
-            Explored State Transition Flow
-          </span>
-          <span className="text-xs text-slate-400 font-mono">
-            {states.length} Interactive States Mapped
-          </span>
-        </div>
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-4 sm:px-6">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+          EXPLORED STATE TRANSITION SEQUENCE // {states.length} STATES MAPPED
+        </span>
+        <span className="font-mono text-[11px] text-emerald-600 uppercase tracking-wider font-semibold">
+          ACTIVE: {selectedState.name}
+        </span>
+      </div>
 
-        {/* Horizontal Node & Edge Flow Diagram */}
-        <div className="flex items-center gap-4 overflow-x-auto py-6 px-2">
+      {/* Horizontal State Node Strip */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616] p-4 sm:p-6 overflow-x-auto">
+        <div className="flex items-stretch gap-4 min-w-max">
           {states.map((st, idx) => {
             const isSelected = selectedState.id === st.id;
             return (
               <React.Fragment key={st.id}>
-                {/* State Node */}
                 <button
                   onClick={() => setSelectedState(st)}
-                  className={`shrink-0 w-72 p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col gap-3 relative ${
+                  className={`w-72 p-4 text-left border transition-colors flex flex-col justify-between gap-3 cursor-pointer ${
                     isSelected
-                      ? "bg-emerald-950/60 border-emerald-500 shadow-lg shadow-emerald-950/40 scale-105"
-                      : "bg-slate-950/80 border-slate-800 hover:border-slate-700 hover:bg-slate-850"
+                      ? "bg-white dark:bg-[#121212] border-emerald-600 ring-1 ring-emerald-600"
+                      : "bg-white dark:bg-[#121212] border-neutral-200 dark:border-neutral-800 hover:border-neutral-400"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-slate-400 font-bold">
-                      State 0{idx + 1}
-                    </span>
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                    <span className="text-neutral-400 font-bold">STATE 0{idx + 1}</span>
                     <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                      className={`px-1.5 py-0.5 border font-semibold ${
                         st.findingsCount > 0
-                          ? "bg-rose-500/20 text-rose-400 border border-rose-500/30"
-                          : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+                          ? "border-red-300 text-red-600 bg-red-50 dark:bg-red-950/20"
+                          : "border-emerald-300 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20"
                       }`}
                     >
-                      {st.findingsCount} Violations
+                      {st.findingsCount} ISSUES
                     </span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-white leading-snug">
+                  <h4 className="font-mono text-xs uppercase tracking-wider font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
                     {st.name}
                   </h4>
 
-                  <div className="text-[11px] font-mono text-emerald-400/90 truncate bg-slate-900 p-2 rounded-lg border border-slate-800">
-                    Action: {st.triggerAction}
+                  <div className="p-2 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 font-mono text-[11px] text-neutral-600 dark:text-neutral-300 truncate">
+                    &gt; {st.triggerAction}
                   </div>
 
-                  <div className="text-[10px] text-slate-400 flex items-center justify-between">
-                    <span>Focus: {st.focusedElementSelector ? "Trapped" : "Default"}</span>
-                    <span>{isSelected ? "Active Inspecting" : "Click to view"}</span>
+                  <div className="flex items-center justify-between font-mono text-[10px] text-neutral-400 uppercase tracking-wider pt-2 border-t border-neutral-200 dark:border-neutral-800">
+                    <span>FOCUS: {st.focusedElementSelector ? "TRAPPED" : "DEFAULT"}</span>
+                    <span className={isSelected ? "text-emerald-600 font-semibold" : ""}>
+                      {isSelected ? "SELECTED" : "CLICK TO VIEW"}
+                    </span>
                   </div>
                 </button>
 
-                {/* Transition Arrow (Edge) */}
                 {idx < states.length - 1 && (
-                  <div className="shrink-0 flex flex-col items-center gap-1 text-slate-600">
-                    <div className="w-8 h-0.5 bg-slate-700" />
-                    <ArrowRight className="w-4 h-4 text-emerald-500" />
-                    <div className="w-8 h-0.5 bg-slate-700" />
+                  <div className="flex items-center justify-center text-neutral-300 dark:text-neutral-600 px-1">
+                    <ArrowRight className="w-4 h-4" />
                   </div>
                 )}
               </React.Fragment>
@@ -191,58 +187,77 @@ test('Replay state flow and verify accessibility across transitions', async ({ p
         </div>
       </div>
 
-      {/* Selected State Inspector Details */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Inspecting: {selectedState.name}
-            </h3>
-            <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              {selectedState.id}
+      {/* Split Workbench: Left State Details, Right Playwright Spec */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-neutral-200 dark:divide-neutral-800 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#121212]">
+        {/* Left Column: State Inspection */}
+        <div className="p-6 sm:p-8 flex flex-col gap-6">
+          <div className="flex flex-col gap-1">
+            <span className="font-mono text-[10px] text-emerald-600 uppercase tracking-wider font-semibold">
+              INSPECTION BENCH // {selectedState.id}
             </span>
+            <h3 className="font-mono text-base uppercase tracking-wider font-semibold text-neutral-900 dark:text-neutral-100">
+              {selectedState.name}
+            </h3>
+            <p className="text-xs font-mono text-neutral-500">
+              Target URL: {selectedState.url}
+            </p>
           </div>
 
-          <div className="flex flex-col gap-3 text-xs text-slate-600 dark:text-slate-300">
-            <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="font-semibold text-slate-500">Target URL:</span>
-              <span className="font-mono">{selectedState.url}</span>
+          <div className="flex flex-col gap-4 font-mono text-xs">
+            <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+              <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                TRIGGER ACTION COMMAND
+              </span>
+              <span className="text-emerald-600 font-semibold">
+                {selectedState.triggerAction}
+              </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="font-semibold text-slate-500">Trigger Interaction:</span>
-              <span className="font-mono text-emerald-600">{selectedState.triggerAction}</span>
+
+            <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+              <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                TRIGGER ELEMENT SELECTOR
+              </span>
+              <span className="text-neutral-800 dark:text-neutral-200">
+                {selectedState.triggerElementSelector || "None (Base Page Load)"}
+              </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="font-semibold text-slate-500">Focused Element:</span>
-              <span className="font-mono">{selectedState.focusedElementSelector || "body / document"}</span>
+
+            <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+              <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                FOCUSED ELEMENT SELECTOR
+              </span>
+              <span className="text-neutral-800 dark:text-neutral-200">
+                {selectedState.focusedElementSelector || "Document Body Focus"}
+              </span>
             </div>
-            <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-              <span className="font-semibold text-slate-500">Modal Focus Trapped:</span>
-              <span>{selectedState.isModalOpen ? "Yes (role=dialog)" : "No"}</span>
+
+            <div className="p-3 bg-[#FAFAFA] dark:bg-[#161616] border border-neutral-200 dark:border-neutral-800 flex flex-col gap-1">
+              <span className="text-[10px] text-neutral-400 uppercase tracking-wider">
+                MODAL DIALOG OPEN
+              </span>
+              <span className="text-neutral-800 dark:text-neutral-200">
+                {selectedState.isModalOpen ? "TRUE (Esc Trap Verification Required)" : "FALSE"}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Playwright Replay Spec */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-emerald-600" />
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Playwright Path Replay Script
-              </h3>
-            </div>
+        {/* Right Column: Playwright Regression Replay Code */}
+        <div className="flex flex-col">
+          <div className="h-10 px-4 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between font-mono text-xs uppercase tracking-wider text-neutral-500">
+            <span>PLAYWRIGHT TEST SPECIFICATION</span>
             <button
               onClick={handleCopy}
-              className="text-xs text-slate-500 hover:text-emerald-600 flex items-center gap-1"
+              className="hover:text-emerald-600 transition-colors cursor-pointer flex items-center gap-1"
             >
-              {copiedPlaywright ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedPlaywright ? "Copied" : "Copy"}</span>
+              {copiedPlaywright ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedPlaywright ? "COPIED" : "COPY CODE"}</span>
             </button>
           </div>
-          <pre className="p-4 rounded-2xl bg-slate-950 text-slate-200 font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
-            {replayScript}
-          </pre>
+
+          <div className="p-4 sm:p-6 bg-[#161616] text-neutral-200 font-mono text-xs overflow-x-auto flex-1 min-h-[300px]">
+            <pre className="text-xs leading-relaxed text-neutral-300">{replayScript}</pre>
+          </div>
         </div>
       </div>
     </div>

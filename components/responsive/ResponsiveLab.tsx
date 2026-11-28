@@ -5,15 +5,9 @@ import {
   Smartphone,
   Tablet,
   Monitor,
-  Maximize2,
   ZoomIn,
-  Eye,
-  CheckCircle2,
-  AlertTriangle,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
-import { EmeraldButton } from "@/components/ui/EmeraldButton";
 
 type DevicePreset = "mobile" | "tablet" | "desktop";
 
@@ -21,67 +15,64 @@ export default function ResponsiveLab() {
   const [device, setDevice] = useState<DevicePreset>("desktop");
   const [textZoom, setTextZoom] = useState(100);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [colorScheme, setColorScheme] = useState<"light" | "dark">("dark");
+  const [colorScheme, setColorScheme] = useState<"light" | "dark">("light");
 
   const deviceDimensions = {
-    mobile: { width: 390, height: 720, label: "iPhone 14 / Mobile (390px)" },
-    tablet: { width: 768, height: 720, label: "iPad / Tablet (768px)" },
-    desktop: { width: 1024, height: 720, label: "Desktop Viewport (1024px+)" },
+    mobile: { width: 390, label: "MOBILE (390px)" },
+    tablet: { width: 768, label: "TABLET (768px)" },
+    desktop: { width: 1024, label: "DESKTOP (1024px+)" },
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 py-8 flex flex-col gap-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-semibold uppercase tracking-wider mb-2">
-            <Smartphone className="w-3.5 h-3.5" />
-            Feature Group N — Responsive Accessibility Lab
+    <div className="w-full flex flex-col bg-white dark:bg-[#121212] select-none">
+      {/* Header Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-emerald-600 rounded-none inline-block" />
+            <span className="font-mono text-xs uppercase tracking-wider text-neutral-500 font-semibold">
+              FEATURE GROUP N // RESPONSIVE ACCESSIBILITY LAB
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white font-editorial">
-            Multi-Viewport <span className="italic font-normal">&amp;</span> Reflow Simulator
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+            Multi-Viewport <span className="italic font-serif font-normal">&amp;</span> Reflow Simulator
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            Test WCAG 1.4.10 Reflow (400% zoom without horizontal scrolling loss), touch target dimensions (WCAG 2.5.8), and user preference emulation (prefers-reduced-motion).
+          <p className="text-xs sm:text-sm text-neutral-500 max-w-2xl leading-relaxed">
+            Test WCAG 1.4.10 Reflow (400% zoom without horizontal scrolling loss), touch target dimensions (WCAG 2.5.8), and user preference emulation (`prefers-reduced-motion`).
           </p>
         </div>
 
         {/* Viewport Presets */}
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-full">
-          <button
-            onClick={() => setDevice("mobile")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all ${
-              device === "mobile" ? "bg-emerald-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-300"
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5" /> Mobile
-          </button>
-          <button
-            onClick={() => setDevice("tablet")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all ${
-              device === "tablet" ? "bg-emerald-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-300"
-            }`}
-          >
-            <Tablet className="w-3.5 h-3.5" /> Tablet
-          </button>
-          <button
-            onClick={() => setDevice("desktop")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 transition-all ${
-              device === "desktop" ? "bg-emerald-600 text-white shadow-xs" : "text-slate-600 dark:text-slate-300"
-            }`}
-          >
-            <Monitor className="w-3.5 h-3.5" /> Desktop
-          </button>
+        <div className="flex items-center gap-1 border border-neutral-200 dark:border-neutral-800 p-1 bg-[#FAFAFA] dark:bg-[#161616]">
+          {(["mobile", "tablet", "desktop"] as const).map((d) => (
+            <button
+              key={d}
+              onClick={() => setDevice(d)}
+              className={`px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer ${
+                device === d
+                  ? "bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold"
+                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900"
+              }`}
+            >
+              {d}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Control bar */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      {/* Horizontal Spacer Band */}
+      <div className="h-10 bg-[#FAFAFA] dark:bg-[#161616] border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between px-4 sm:px-6 font-mono text-[11px] text-neutral-400 uppercase tracking-wider">
+        <span>SIMULATOR CONTROLS // WCAG 1.4.10 REFLOW</span>
+        <span className="text-emerald-600 font-semibold">{deviceDimensions[device].label}</span>
+      </div>
+
+      {/* Control Bar */}
+      <div className="border-b border-neutral-200 dark:border-neutral-800 p-4 bg-white dark:bg-[#121212] flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         {/* Text Zoom */}
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-            <ZoomIn className="w-4 h-4 text-emerald-600" />
-            Text Zoom: {textZoom}%
+          <span className="text-neutral-700 dark:text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+            <ZoomIn className="w-3.5 h-3.5 text-emerald-600" />
+            ZOOM: {textZoom}%
           </span>
           <input
             type="range"
@@ -90,43 +81,43 @@ export default function ResponsiveLab() {
             step={25}
             value={textZoom}
             onChange={(e) => setTextZoom(Number(e.target.value))}
-            className="w-32 accent-emerald-600 cursor-pointer"
+            className="w-28 accent-emerald-600 cursor-pointer"
           />
-          <span className="text-[10px] text-slate-400 font-mono">
-            {textZoom === 200 ? "WCAG 200% Reflow Target" : "Standard"}
+          <span className="text-[10px] text-neutral-400">
+            {textZoom === 200 ? "WCAG 200% REFLOW" : "STANDARD"}
           </span>
         </div>
 
         {/* Reduced Motion Toggle */}
-        <div className="flex items-center gap-2">
-          <label className="text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={reducedMotion}
-              onChange={(e) => setReducedMotion(e.target.checked)}
-              className="accent-emerald-600 rounded"
-            />
-            <span>Simulate `prefers-reduced-motion`</span>
-          </label>
-        </div>
+        <label className="flex items-center gap-2 cursor-pointer uppercase tracking-wider text-neutral-600 dark:text-neutral-400 text-xs">
+          <input
+            type="checkbox"
+            checked={reducedMotion}
+            onChange={(e) => setReducedMotion(e.target.checked)}
+            className="accent-emerald-600"
+          />
+          <span>SIMULATE `REDUCED-MOTION`</span>
+        </label>
 
-        {/* Color Scheme Simulation */}
+        {/* Theme Toggle */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-400">Theme:</span>
+          <span className="text-neutral-400 uppercase tracking-wider">THEME:</span>
           <button
             onClick={() => setColorScheme(colorScheme === "dark" ? "light" : "dark")}
-            className="text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+            className="px-2.5 py-1 border border-neutral-200 dark:border-neutral-800 hover:border-emerald-600 text-neutral-700 dark:text-neutral-300 uppercase cursor-pointer"
           >
-            {colorScheme.toUpperCase()}
+            {colorScheme}
           </button>
         </div>
       </div>
 
-      {/* Emulated Viewport Canvas */}
-      <div className="flex justify-center bg-slate-100 dark:bg-slate-950/80 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-x-auto min-h-[560px]">
+      {/* Architectural Emulated Canvas */}
+      <div className="p-6 sm:p-10 bg-[#FAFAFA] dark:bg-[#161616] flex justify-center border-b border-neutral-200 dark:border-neutral-800 overflow-x-auto min-h-[520px]">
         <div
-          className={`bg-white dark:bg-slate-900 border-4 border-slate-300 dark:border-slate-700 rounded-3xl shadow-2xl p-6 flex flex-col gap-6 transition-all duration-300 overflow-y-auto ${
-            colorScheme === "light" ? "bg-white text-slate-900" : "bg-slate-900 text-white"
+          className={`border border-neutral-300 dark:border-neutral-700 p-6 flex flex-col gap-6 transition-all duration-200 overflow-y-auto ${
+            colorScheme === "light"
+              ? "bg-white text-neutral-900"
+              : "bg-[#121212] text-neutral-100"
           }`}
           style={{
             width: `${deviceDimensions[device].width}px`,
@@ -135,31 +126,35 @@ export default function ResponsiveLab() {
           }}
         >
           {/* Emulated Viewport Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-neutral-800 font-mono text-xs">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-md bg-emerald-600" />
-              <span className="font-bold text-xs">WebAble Responsive Preview</span>
+              <span className="w-2 h-2 bg-emerald-600" />
+              <span className="font-semibold uppercase tracking-wider">
+                RESPONSIVE PREVIEW
+              </span>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[10px] text-neutral-400 uppercase">
               {deviceDimensions[device].label}
             </span>
           </div>
 
           {/* Emulated Content with Reflow Checks */}
-          <div className="flex flex-col gap-4">
-            <h2 className="text-xl font-bold tracking-tight">Accessible Responsive Interface</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          <div className="flex flex-col gap-4 font-mono text-xs">
+            <h2 className="text-base font-semibold tracking-tight uppercase">
+              Accessible Responsive Interface
+            </h2>
+            <p className="text-xs text-neutral-500 leading-relaxed font-sans">
               When zoomed to 200%, content must reflow in a single column without requiring two-dimensional horizontal scrolling (WCAG 1.4.10).
             </p>
 
             {/* Touch Target Test Button */}
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold">Touch Target Dimension Check</span>
-                <span className="text-[10px] font-mono text-emerald-500 font-bold">48px × 48px (PASS)</span>
+            <div className="p-4 border border-neutral-200 dark:border-neutral-800 flex flex-col gap-2 bg-[#FAFAFA] dark:bg-[#161616]">
+              <div className="flex items-center justify-between text-[11px] uppercase tracking-wider">
+                <span className="text-neutral-500">Touch Target Check (WCAG 2.5.8)</span>
+                <span className="text-emerald-600 font-bold">48px × 48px PASS</span>
               </div>
               <button
-                className={`w-full py-3 px-4 rounded-xl font-medium text-xs text-white bg-emerald-600 hover:bg-emerald-700 transition-all ${
+                className={`w-full py-3 px-4 font-mono text-xs uppercase tracking-wider text-white bg-emerald-600 hover:bg-emerald-700 transition-colors ${
                   reducedMotion ? "transition-none" : ""
                 }`}
               >
@@ -168,13 +163,13 @@ export default function ResponsiveLab() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span className="font-bold block">Reflow Status:</span>
-                <span className="text-emerald-500 font-medium">Single column wrap active</span>
+              <div className="p-3 border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616]">
+                <span className="text-neutral-400 text-[10px] uppercase block">REFLOW STATUS:</span>
+                <span className="text-emerald-600 font-semibold uppercase">Single column wrap active</span>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-slate-200 dark:border-slate-800">
-                <span className="font-bold block">Motion Tokens:</span>
-                <span className="text-slate-400 font-mono">
+              <div className="p-3 border border-neutral-200 dark:border-neutral-800 bg-[#FAFAFA] dark:bg-[#161616]">
+                <span className="text-neutral-400 text-[10px] uppercase block">MOTION TOKENS:</span>
+                <span className="text-neutral-600 dark:text-neutral-400">
                   {reducedMotion ? "prefers-reduced: true" : "normal transitions"}
                 </span>
               </div>
