@@ -184,9 +184,11 @@ export default function ScannerView() {
           <section className="product-panel mt-5 grid gap-5 p-5 sm:p-7" aria-labelledby="scan-complete">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 id="scan-complete" role="status" className="flex items-center gap-2 text-xl font-semibold">
-                  <CheckCircle2 size={20} className="text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> Audit complete
-                </h2>
+                <div role="status">
+                  <h2 id="scan-complete" className="flex items-center gap-2 text-xl font-semibold">
+                    <CheckCircle2 size={20} className="text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> Audit complete
+                  </h2>
+                </div>
                 <p className="mt-1 break-all text-sm text-neutral-600 dark:text-neutral-400">{completedScan.targetUrl}</p>
               </div>
               <Link href="/app/dashboard" className="product-button product-primary">Open dashboard</Link>
