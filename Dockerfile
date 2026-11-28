@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY services/api/requirements.lock ./services/api/requirements.lock
 RUN python3 -m pip install --break-system-packages --no-cache-dir \
     -r services/api/requirements.lock
-RUN python3 -m playwright install --with-deps --only-shell chromium
+RUN python3 -m playwright install --with-deps chromium
 
 COPY --from=frontend-builder /app/.next ./.next
 COPY --from=frontend-builder /app/node_modules ./node_modules
